@@ -393,7 +393,359 @@
         { id: 'lectura', title: 'Long-form reading', desc: 'At least 15-20 min of book/essay.', xp: 25 },
         { id: 'comida', title: 'Log today’s meals', desc: 'Track calories and avoid added sugar.', xp: 15 }
       ],
-          function cambiarPagina(delta) {
+      series: [
+        { title: 'Severance', info: 'Psychological thriller and brutal corporate critique. Clear English and sharp pacing.', tags: ['Strategy', 'System'] },
+        { title: 'Atlanta', info: 'Ambition, modern absurdity, and natural spoken English.', tags: ['Social', 'Realist'] },
+        { title: 'Megalobox', info: 'An outsider fighting through an unequal system. Great English dub.', tags: ['Anime', 'Grind'] },
+        { title: 'Halt and Catch Fire', info: 'Tech, genius, ambition, and resilience in the hardware/software era.', tags: ['Tech', 'Drama'] },
+        { title: 'Mr. Robot', info: 'Great for training your ear with sharp technical and philosophical monologues.', tags: ['Tech', 'Psych'] }
+      ]
+    }
+  };
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function save() { localStorage.setItem('sara_state', JSON.stringify(state)); render(); }
+
+  if (state.todayDate !== todayStr()) {
+    const calsYesterday = state.foodsToday.reduce((a, b) => a + b.cals, 0);
+    if (calsYesterday > 0) state.totalDeficit += (TDEE - calsYesterday);
+    state.todayDate = todayStr();
+    state.completedToday = {};
+    state.foodsToday = [];
+    save();
+  }
+
+  function aplicarIdioma() {
+    const t = I18N[currentLang];
+    document.getElementById('statusText').textContent = t.status;
+    document.getElementById('alertsBtn').textContent = t.alerts;
+    document.getElementById('langBtn').textContent = t.langBtn;
+    document.getElementById('lblLvl').textContent = t.lvl;
+    document.getElementById('lblStreak').textContent = t.streak;
+    document.getElementById('lblWeight').textContent = t.estWeight;
+
+    document.getElementById('btnHowWork').textContent = t.howWork;
+    document.getElementById('btnNoMood').textContent = t.noMood;
+    document.getElementById('lblMissions').textContent = t.missions;
+    document.getElementById('lblSeriesTitle').textContent = t.seriesTitle;
+    document.getElementById('lblSeriesSub').textContent = t.seriesSub;
+    document.getElementById('btnAnotherSeries').textContent = t.anotherSeries;
+
+    document.getElementById('lblFoodTitle').textContent = t.foodTitle;
+    document.getElementById('lblFoodDesc').textContent = t.foodDesc;
+    document.getElementById('foodDesc').placeholder = t.foodPlaceholder;
+    document.getElementById('foodCals').placeholder = t.foodCalsPlaceholder;
+    document.getElementById('btnRegFood').textContent = t.btnRegFood;
+    document.getElementById('btnResetFood').textContent = t.btnResetFood;
+    document.getElementById('lblFoodSummaryTitle').textContent = t.foodSummaryTitle;
+    document.getElementById('lblFoodToday').textContent = t.foodTodayLabel;
+    document.getElementById('lblFoodBalance').textContent = t.foodBalanceLabel;
+    document.getElementById('lblTotalDeficit').textContent = t.totalDeficitLabel;
+    document.getElementById('lblKgLost').textContent = t.kgLostLabel;
+
+    document.getElementById('lblReadTitle').textContent = t.readTitle;
+    document.getElementById('lblReadSub').textContent = t.readSub;
+    document.getElementById('btnPrevPage').textContent = t.prevPage;
+    document.getElementById('btnNextPage').textContent = t.nextPage;
+    document.getElementById('jumpPageInput').placeholder = t.jumpPlaceholder;
+    document.getElementById('btnGoPage').textContent = t.goBtn;
+    document.getElementById('darkPdfBtn').textContent = pdfDark ? t.darkOn : t.darkOff;
+    document.getElementById('readPdfBtn').textContent = t.readPage;
+    document.getElementById('btnStopVoice').textContent = t.stop;
+    document.getElementById('btnAddRead').textContent = t.addRead;
+
+    document.getElementById('lblChatTitle').textContent = t.chatTitle;
+    document.getElementById('chatInput').placeholder = t.chatPlaceholder;
+    document.getElementById('btnSendChat').textContent = t.sendBtn;
+    document.getElementById('btnConfigApi').textContent = t.configApiBtn;
+    document.getElementById('lblApiHelp').textContent = t.apiHelp;
+    document.getElementById('btnSaveKey').textContent = t.saveKeyBtn;
+
+    document.querySelectorAll('nav .nav-lbl').forEach((el, i) => {
+      if (t.nav[i]) el.textContent = t.nav[i];
+    });
+
+    const canvas = document.getElementById('pdfCanvas');
+    if (canvas) canvas.classList.toggle('dark-pdf', pdfDark);
+
+    recomendarSerie();
+    render();
+  }
+
+  function render() {
+    const t = I18N[currentLang];
+    const lvl = Math.floor(state.xp / 100) + 1;
+    document.getElementById('lvl').textContent = lvl;
+    document.getElementById('xp').textContent = state.xp;
+    document.getElementById('streak').textContent = state.streak;
+    document.getElementById('xpFill').style.width = (state.xp % 100) + '%';
+    document.getElementById('dateLabel').textContent = state.todayDate;
+
+    const todayCals = state.foodsToday.reduce((a, b) => a + b.cals, 0);
+    const deficitHoy = todayCals > 0 ? (TDEE - todayCals) : 0;
+    const deficitTotalVivo = state.totalDeficit + deficitHoy;
+    const kgLost = (deficitTotalVivo / 7700);
+    document.getElementById('estWeight').textContent = (START_WEIGHT - kgLost).toFixed(2);
+    document.getElementById('totalDeficit').textContent = Math.round(deficitTotalVivo);
+    document.getElementById('kgLost').textContent = kgLost.toFixed(2);
+
+    const doneCount = Object.keys(state.completedToday).length;
+    const greet = document.getElementById('saraGreeting');
+    if (currentLang === 'en') {
+      if (doneCount === 0) greet.innerHTML = "<strong>Sara:</strong> Hey, you haven't checked anything off yet today. I don't need perfection—just start with one mission (even 10 minutes) and I'll stay right here with you.";
+      else if (doneCount < t.habits.length) greet.innerHTML = `<strong>Sara:</strong> You're at <strong>${doneCount}/${t.habits.length}</strong> missions today. Keep pushing—don't leave the rest hanging.`;
+      else greet.innerHTML = "<strong>Sara:</strong> You crushed everything today. I'm proud of your consistency. Now get some real rest.";
+    } else {
+      if (doneCount === 0) greet.innerHTML = '<strong>Sara:</strong> Oye, hoy todavía no has tachado nada. No te pido perfección, pero recuerda todo lo que ya construiste. Empieza con una sola misión — aunque sean 10 minutos — y yo te acompaño.';
+      else if (doneCount < t.habits.length) greet.innerHTML = `<strong>Sara:</strong> Ya llevas <strong>${doneCount}/${t.habits.length}</strong> misiones hoy. Vas muy bien. No te descuides con las que faltan, estoy pendiente de ti.`;
+      else greet.innerHTML = '<strong>Sara:</strong> Lo lograste todo hoy. Estoy orgullosa de tu constancia. Ahora descansa de verdad, te lo ganaste.';
+    }
+
+    const hl = document.getElementById('habitsList');
+    hl.innerHTML = '';
+    t.habits.forEach(h => {
+      const done = !!state.completedToday[h.id];
+      const div = document.createElement('div');
+      div.className = 'habit' + (done ? ' done' : '');
+      div.innerHTML = `
+        <div class="habit-info">
+          <strong>${h.title}</strong>
+          <span>${h.desc} (+${h.xp} XP)</span>
+        </div>
+        <button class="btn btn-sm ${done ? 'btn-green' : ''}" onclick="toggleHabit('${h.id}', ${h.xp})">${done ? t.done : t.mark}</button>
+      `;
+      hl.appendChild(div);
+    });
+
+    document.getElementById('todayCals').textContent = todayCals;
+    document.getElementById('todayBalance').textContent = (todayCals - TDEE) + ' kcal';
+    const fl = document.getElementById('foodLog');
+    fl.innerHTML = state.foodsToday.map(f => `<div class="muted" style="padding:4px 0; border-bottom:1px solid #1e293b;">• ${f.desc} — <strong>${f.cals} kcal</strong></div>`).join('');
+
+    const cb = document.getElementById('chatBox');
+    cb.innerHTML = state.chat.map(m => `<div class="msg ${m.from}">${m.text}</div>`).join('');
+    cb.scrollTop = cb.scrollHeight;
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'es' ? 'en' : 'es';
+    state.lang = currentLang;
+    save();
+    aplicarIdioma();
+    hablarSara(
+      currentLang === 'en'
+        ? "English mode activated, Fernando. I'm right here with you."
+        : "Modo español activado, Fernando. Sigo aquí contigo."
+    );
+  }
+
+  function togglePdfDark() {
+    pdfDark = !pdfDark;
+    state.pdfDark = pdfDark;
+    save();
+    aplicarIdioma();
+  }
+
+  function hablarSara(texto, forceLang) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(texto);
+    const targetLang = forceLang || (currentLang === 'en' ? 'en-US' : 'es-ES');
+    utter.lang = targetLang;
+    utter.rate = 0.98;
+    utter.pitch = 1.05;
+    const voices = window.speechSynthesis.getVoices();
+    const female = voices.find(v =>
+      v.lang.toLowerCase().startsWith(targetLang.slice(0, 2)) &&
+      /female|samantha|monica|helena|sabina|google us english|google español/i.test(v.name)
+    );
+    if (female) utter.voice = female;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function detenerVoz() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  function toggleHabit(id, xp) {
+    if (state.completedToday[id]) {
+      delete state.completedToday[id];
+      state.xp = Math.max(0, state.xp - xp);
+    } else {
+      state.completedToday[id] = true;
+      state.xp += xp;
+      if (state.lastDoneDate !== todayStr()) {
+        state.streak += 1;
+        state.lastDoneDate = todayStr();
+      }
+      if (id === 'entreno') {
+        const msg = currentLang === 'en'
+          ? 'Awesome job training today! Every calisthenics session builds strength, posture, and mental clarity.'
+          : '¡Bien hecho entrenando hoy! Cada sesión de calistenia suma fuerza, postura y claridad mental.';
+        pushSara(msg);
+        hablarSara(msg);
+      }
+    }
+    save();
+  }
+
+  function saraMensajeEntrenamiento() {
+    const done = !!state.completedToday['entreno'];
+    const greet = document.getElementById('saraGreeting');
+    if (currentLang === 'en') {
+      greet.innerHTML = done
+        ? '<strong>Sara:</strong> You already trained today. You have kept up your discipline week after week at home without a gym. Never underestimate that.'
+        : '<strong>Sara:</strong> You have not checked off your workout yet. Do not lose momentum, Fernando. <strong>Strategy:</strong> just do 1 warm-up set (5 push-ups). The rest will follow.';
+    } else {
+      greet.innerHTML = done
+        ? '<strong>Sara:</strong> Ya entrenaste hoy. Has sostenido tu disciplina semana tras semana en casa, sin gimnasio y con constancia real. No subestimes lo difícil que es eso.'
+        : '<strong>Sara:</strong> Todavía no marcas el entrenamiento. No te descuides, Fernando: has ganado mucho control físico y mental como para soltar el ritmo ahora. <strong>Estrategia:</strong> haz solo 1 serie de calentamiento (5 flexiones). El resto sale solo.';
+    }
+  }
+
+  function saraNoTengoGanas() {
+    const greet = document.getElementById('saraGreeting');
+    if (currentLang === 'en') {
+      greet.innerHTML = '<strong>Sara:</strong> I hear you—some days feel heavy. You do not need 100% today. <strong>5-minute rule:</strong> do just 5 minutes of calisthenics or English. If you want to stop after, that is fine. Just do not break your promise to yourself.';
+    } else {
+      greet.innerHTML = '<strong>Sara:</strong> Te entiendo, hay días que pesan demasiado. No tienes que hacer todo al 100%. <strong>Regla de los 5 minutos:</strong> haz solo 5 minutos de calistenia o de Stimuler. Si después quieres parar, te dejo en paz. Pero no rompas tu promesa contigo mismo.';
+    }
+  }
+
+  function recomendarSerie() {
+    const list = I18N[currentLang].series;
+    const s = list[Math.floor(Math.random() * list.length)];
+    document.getElementById('seriesBox').innerHTML = `
+      <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:10px; border:1px solid #1e293b;">
+        <strong style="color:var(--pink);">${s.title}</strong>
+        <p class="muted" style="margin-top:4px;">${s.info}</p>
+        <div>${s.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}</div>
+      </div>
+    `;
+  }
+
+  function estimarCaloriasLocal(txt) {
+    const t = txt.toLowerCase();
+    const diccionario = [
+      { keys: ['2 bistec', '2 bisteck', 'dos bistec', '2 steaks'], cal: 460 },
+      { keys: ['bistec', 'bisteck', 'steak'], cal: 230 },
+      { keys: ['ensalada', 'salad'], cal: 60 },
+      { keys: ['nestea', 'iced tea'], cal: 160 },
+      { keys: ['cotufa', 'popcorn'], cal: 450 },
+      { keys: ['chicha'], cal: 280 },
+      { keys: ['cafe con leche', 'café con leche', 'latte'], cal: 110 },
+      { keys: ['croasan', 'croissant'], cal: 250 },
+      { keys: ['galleta de soda', 'cracker'], cal: 35 },
+      { keys: ['cafe negro', 'café negro', 'black coffee'], cal: 5 },
+      { keys: ['chuleta', 'pork chop'], cal: 380 },
+      { keys: ['pollo', 'chicken'], cal: 260 },
+      { keys: ['atun', 'atún', 'tuna'], cal: 180 },
+      { keys: ['sardina', 'sardine'], cal: 220 },
+      { keys: ['huevo', 'egg'], cal: 160 },
+      { keys: ['pan integral', 'whole wheat'], cal: 140 },
+      { keys: ['refresco', 'soda'], cal: 240 },
+      { keys: ['arepa'], cal: 220 },
+      { keys: ['queso', 'cheese'], cal: 110 }
+    ];
+    let total = 0, matches = 0;
+    for (const item of diccionario) {
+      if (item.keys.some(k => t.includes(k))) {
+        if (item.keys[0] === 'bistec' && (t.includes('2 bistec') || t.includes('2 bisteck') || t.includes('dos bistec') || t.includes('2 steaks'))) continue;
+        total += item.cal;
+        matches++;
+      }
+    }
+    return matches > 0 ? total : 300;
+  }
+
+  async function estimarConGemini(txt) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Estimate the total approximate calories (kcal) for this food or list of foods. Reply ONLY with a single integer number, no text, no commas:\n${txt}` }] }]
+      })
+    });
+    const data = await res.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const num = parseInt(raw.replace(/[^\d]/g, ''), 10);
+    return isNaN(num) ? null : num;
+  }
+
+  async function registrarComida() {
+    const desc = document.getElementById('foodDesc').value.trim();
+    if (!desc) return;
+    const btn = document.getElementById('btnRegFood');
+    const status = document.getElementById('foodStatus');
+    let cals = parseInt(document.getElementById('foodCals').value, 10);
+    let source = 'manual';
+
+    if (isNaN(cals)) {
+      btn.disabled = true;
+      if (state.apiKey) {
+        status.textContent = currentLang === 'en' ? 'Estimating calories with AI (Gemini)...' : 'Calculando calorías con IA (Gemini)...';
+        try {
+          const aiCals = await estimarConGemini(desc);
+          if (aiCals) { cals = aiCals; source = 'AI'; }
+        } catch (e) { console.warn(e); }
+      }
+      if (isNaN(cals)) {
+        cals = estimarCaloriasLocal(desc);
+        source = currentLang === 'en' ? 'local estimate' : 'estimación local';
+      }
+      btn.disabled = false;
+    }
+
+    state.foodsToday.push({ desc, cals });
+    state.completedToday['comida'] = true;
+    state.xp += 10;
+    document.getElementById('foodDesc').value = '';
+    document.getElementById('foodCals').value = '';
+    const bal = state.foodsToday.reduce((a, b) => a + b.cals, 0) - TDEE;
+    status.textContent = currentLang === 'en' ? `Logged (~${cals} kcal via ${source}).` : `Registrado (~${cals} kcal vía ${source}).`;
+    pushSara(currentLang === 'en'
+      ? `Logged your meal (~${cals} kcal, ${source}). Today's balance: ${bal} kcal.`
+      : `Anoté tu comida (~${cals} kcal, ${source}). Balance actual hoy: ${bal} kcal.`);
+    save();
+  }
+
+  function limpiarComidasHoy() {
+    state.foodsToday = [];
+    document.getElementById('foodStatus').textContent = currentLang === 'en' ? "Today's log cleared." : 'Registro de hoy reiniciado.';
+    save();
+  }
+
+  async function cargarPDF(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    currentPdfName = file.name;
+    const buffer = await file.arrayBuffer();
+    pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+    const saved = state.pdfPages?.[currentPdfName];
+    currentPage = (saved && saved >= 1 && saved <= pdfDoc.numPages) ? saved : 1;
+    document.getElementById('pdfControls').style.display = 'block';
+    renderizarPagina(currentPage);
+  }
+
+  async function renderizarPagina(num) {
+    if (!pdfDoc || pageRendering) return;
+    pageRendering = true;
+    const page = await pdfDoc.getPage(num);
+    const canvas = document.getElementById('pdfCanvas');
+    const ctx = canvas.getContext('2d');
+    const viewport = page.getViewport({ scale: pdfScale });
+    canvas.height = viewport.height;
+    canvas.width = viewport.width;
+    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+    document.getElementById('pageIndicator').textContent = (currentLang === 'en' ? 'Page ' : 'Pág. ') + `${num} / ${pdfDoc.numPages}`;
+    document.getElementById('jumpPageInput').value = num;
+    if (!state.pdfPages) state.pdfPages = {};
+    state.pdfPages[currentPdfName] = num;
+    save();
+    pageRendering = false;
+  }
+
+  function cambiarPagina(delta) {
     if (!pdfDoc) return;
     const target = currentPage + delta;
     if (target < 1 || target > pdfDoc.numPages) return;
