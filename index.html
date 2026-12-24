@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0f19">
-  <title>SARA — AI Companion</title>
+  <title>SARA — AI Companion v3.0</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
   <style>
@@ -22,19 +22,19 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
-    
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+
     /* Header */
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-      padding: 18px 16px;
+      padding: 16px 14px;
       border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 10;
     }
     .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sara-id { display: flex; align-items: center; gap: 10px; }
     .orb {
-      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
       background: radial-gradient(circle at 30% 30%, #e879f9, #38bdf8 60%, #0f172a);
       box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
       animation: pulse 3s infinite ease-in-out;
@@ -43,87 +43,129 @@
       0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
       50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(232, 121, 249, 0.65); }
     }
-    .stats-bar { display: flex; gap: 8px; margin-top: 12px; font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; }
-    .stat-pill { background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 99px; color: var(--text); }
+    .stats-bar { display: flex; gap: 6px; margin-top: 10px; font-size: 0.76rem; color: var(--muted); flex-wrap: wrap; }
+    .stat-pill { background: rgba(255,255,255,0.06); padding: 4px 9px; border-radius: 99px; color: var(--text); }
     .xp-track { width: 100%; height: 6px; background: #1e293b; border-radius: 99px; margin-top: 8px; overflow: hidden; }
     .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--pink)); width: 0%; transition: width 0.4s; }
 
     /* Content */
-    main { padding: 16px; max-width: 600px; margin: 0 auto; }
+    main { padding: 14px; max-width: 640px; margin: 0 auto; }
     .tab { display: none; animation: fadeIn 0.25s ease; }
     .tab.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      border-radius: 14px; padding: 15px; margin-bottom: 13px;
     }
-    .card h2 { font-size: 1rem; margin-bottom: 8px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
-    .card p { font-size: 0.9rem; line-height: 1.5; color: var(--text); }
-    .muted { color: var(--muted); font-size: 0.82rem; }
+    .card h2 { font-size: 0.98rem; margin-bottom: 8px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card h3 { font-size: 0.9rem; margin-bottom: 6px; color: var(--text); }
+    .card p { font-size: 0.88rem; line-height: 1.5; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.8rem; }
 
     .sara-bubble {
       border-left: 3px solid var(--pink);
       background: linear-gradient(90deg, rgba(232,121,249,0.08), transparent);
       padding: 12px 14px; border-radius: 0 12px 12px 0;
-      font-size: 0.9rem; line-height: 1.5; margin-bottom: 12px;
+      font-size: 0.88rem; line-height: 1.5; margin-bottom: 10px;
     }
 
     /* Buttons & Inputs */
     .btn {
       background: var(--accent-soft); color: var(--accent);
       border: 1px solid var(--accent); border-radius: 10px;
-      padding: 9px 14px; font-size: 0.85rem; font-weight: 600;
+      padding: 8px 13px; font-size: 0.83rem; font-weight: 600;
       cursor: pointer; transition: 0.2s;
     }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-pink { background: rgba(232,121,249,0.12); color: var(--pink); border-color: var(--pink); }
     .btn-green { background: rgba(52,211,153,0.12); color: var(--green); border-color: var(--green); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-amber { background: rgba(251,191,36,0.12); color: var(--amber); border-color: var(--amber); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
     input, textarea, select {
       width: 100%; background: #0b0f19; border: 1px solid var(--border);
-      color: var(--text); border-radius: 10px; padding: 10px; font-size: 0.9rem;
+      color: var(--text); border-radius: 10px; padding: 10px; font-size: 0.88rem;
       margin-top: 8px; outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--accent); }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
 
     /* Habit items */
     .habit {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 12px; background: rgba(255,255,255,0.02);
-      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+      padding: 11px; background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 9px;
     }
     .habit.done { border-color: var(--green); background: rgba(52,211,153,0.06); }
-    .habit-info strong { display: block; font-size: 0.92rem; }
-    .habit-info span { font-size: 0.78rem; color: var(--muted); }
+    .habit-info strong { display: block; font-size: 0.9rem; }
+    .habit-info span { font-size: 0.76rem; color: var(--muted); }
+
+    /* Metrics / Charts */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .kpi-box {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
+    .kpi-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .ring-wrap { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+    .ring {
+      width: 78px; height: 78px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 800; font-size: 0.95rem;
+      position: relative;
+    }
+    .ring-inner {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: var(--card); display: grid; place-items: center;
+    }
+    .progress-row { margin-top: 10px; }
+    .progress-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+    .bar-bg { width: 100%; height: 9px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+    /* Quiz Options */
+    .quiz-opt {
+      display: block; width: 100%; text-align: left;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px 12px;
+      margin-top: 8px; font-size: 0.86rem; cursor: pointer;
+    }
+    .quiz-opt:hover { border-color: var(--accent); }
+    .quiz-opt.correct { border-color: var(--green); background: rgba(52,211,153,0.14); color: var(--green); }
+    .quiz-opt.wrong { border-color: var(--red); background: rgba(248,113,113,0.14); color: var(--red); }
+
+    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .subtab-btn {
+      flex: 1; min-width: 90px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; padding: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .subtab-btn.active { border-color: var(--pink); color: var(--pink); background: rgba(232,121,249,0.1); }
 
     /* Chat */
     .chat-box { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
-    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.88rem; line-height: 1.45; max-width: 88%; }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.86rem; line-height: 1.45; max-width: 88%; }
     .msg.sara { background: #1e293b; border-left: 3px solid var(--pink); align-self: flex-start; }
     .msg.user { background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.3); align-self: flex-end; }
 
     /* PDF Dark Mode */
-    #pdfCanvas.dark-pdf {
-      filter: invert(0.92) hue-rotate(180deg);
-    }
+    #pdfCanvas.dark-pdf { filter: invert(0.92) hue-rotate(180deg); }
 
     /* Bottom Nav */
     nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: #0f172a; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 10px 0 12px; z-index: 20;
+      display: flex; justify-content: space-around; padding: 8px 2px 11px; z-index: 20;
     }
     nav button {
       background: none; border: none; color: var(--muted);
-      font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+      font-size: 0.67rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
     nav button.active { color: var(--accent); font-weight: 600; }
-    nav button span { font-size: 1.2rem; }
-    .tag { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(56,189,248,0.15); color: var(--accent); margin-right: 4px; margin-top: 4px; }
+    nav button span { font-size: 1.12rem; }
+    .tag { display: inline-block; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; background: rgba(56,189,248,0.15); color: var(--accent); margin-right: 4px; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -133,7 +175,7 @@
     <div class="sara-id">
       <div class="orb"></div>
       <div>
-        <div style="font-weight:700; font-size:1.05rem;">Sara <span class="muted" style="font-weight:400;">v2.0</span></div>
+        <div style="font-weight:700; font-size:1.03rem;">Sara <span class="muted" style="font-weight:400;">v3.0</span></div>
         <div class="muted" id="statusText">En línea • Pendiente de ti</div>
       </div>
     </div>
@@ -235,7 +277,125 @@
     </div>
   </section>
 
-  <!-- TAB 4: HABLAR CON SARA -->
+  <!-- TAB 4: MÉTRICAS Y GRÁFICOS -->
+  <section id="tab-stats" class="tab">
+    <div class="card">
+      <h2 id="lblStatsTitle">Panel de Progreso Total</h2>
+      <p class="muted" id="lblStatsSub">Tu estado actual y cuánto te falta para tus metas de Cuerpo Excelente, Inglés C2 y Agilidad Mental.</p>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiBodyPct">0%</div>
+          <div class="kpi-lbl" id="lblKpiBody">Cuerpo Excelente</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiEngPct" style="color:var(--pink);">0%</div>
+          <div class="kpi-lbl" id="lblKpiEng">Inglés (Meta C2)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiEngLvl" style="color:var(--green);">B1/B2</div>
+          <div class="kpi-lbl" id="lblKpiCefr">Nivel CEFR Est.</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiIQ" style="color:var(--amber);">--</div>
+          <div class="kpi-lbl" id="lblKpiIQ">Último IQ Est.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="lblBodyGoalTitle">Meta: Cuerpo Excelente</h2>
+      <div class="ring-wrap">
+        <div class="ring" id="ringBody"><div class="ring-inner" id="ringBodyText">0%</div></div>
+        <div>
+          <p id="bodyGoalDetail">--</p>
+          <p class="muted" id="bodyGoalRemaining" style="margin-top:4px;">--</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:10px;">
+        <input type="number" id="targetWeightInput" placeholder="Meta peso kg (ej: 70)" style="margin-top:0; padding:7px 10px;">
+        <button class="btn btn-sm" id="btnSaveGoalWeight" onclick="guardarMetaPeso()">Guardar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="lblEngGoalTitle">Meta: Inglés C2</h2>
+      <div class="ring-wrap">
+        <div class="ring" id="ringEng"><div class="ring-inner" id="ringEngText">0%</div></div>
+        <div>
+          <p id="engGoalDetail">--</p>
+          <p class="muted" id="engGoalRemaining" style="margin-top:4px;">--</p>
+        </div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span id="lblSkillGram">Grammar & Writing</span><strong id="valSkillGram">55%</strong></div>
+        <div class="bar-bg"><div class="bar-fill" id="barSkillGram" style="background:var(--accent); width:55%;"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span id="lblSkillList">Listening</span><strong id="valSkillList">50%</strong></div>
+        <div class="bar-bg"><div class="bar-fill" id="barSkillList" style="background:var(--pink); width:50%;"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span id="lblSkillRead">Reading (PDF)</span><strong id="valSkillRead">60%</strong></div>
+        <div class="bar-bg"><div class="bar-fill" id="barSkillRead" style="background:var(--green); width:60%;"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span id="lblSkillSpeak">Speaking (Mic)</span><strong id="valSkillSpeak">45%</strong></div>
+        <div class="bar-bg"><div class="bar-fill" id="barSkillSpeak" style="background:var(--amber); width:45%;"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="lblRadarTitle">Balance Global (Cuerpo / Mente / Lenguaje)</h2>
+      <canvas id="metricsCanvas" width="320" height="190" style="width:100%; height:auto; display:block; margin-top:6px;"></canvas>
+    </div>
+  </section>
+
+  <!-- TAB 5: EVALUACIONES (INGLÉS & IQ) -->
+  <section id="tab-eval" class="tab">
+    <div class="subtabs">
+      <button class="subtab-btn active" id="subBtnEng" onclick="switchEval('eng', this)">🇬🇧 <span id="lblSubEng">Inglés</span></button>
+      <button class="subtab-btn" id="subBtnSpeak" onclick="switchEval('speak', this)">🎙 <span id="lblSubSpeak">Hablar</span></button>
+      <button class="subtab-btn" id="subBtnIQ" onclick="switchEval('iq', this)">🧠 <span id="lblSubIQ">Test IQ</span></button>
+    </div>
+
+    <!-- Sub: Inglés escrito / listening / lectura PDF -->
+    <div id="eval-eng" class="card">
+      <h2 id="lblEngTestTitle">Evaluación de Inglés (A1 → C2)</h2>
+      <p class="muted" id="lblEngTestSub">Elige una modalidad para medir tu nivel real. Con Gemini API, Sara genera preguntas nuevas cada vez.</p>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-sm" id="btnStartGram" onclick="iniciarTestIngles('grammar')">✍️ Escrito</button>
+        <button class="btn btn-sm btn-pink" id="btnStartList" onclick="iniciarTestIngles('listening')">🎧 Listening</button>
+        <button class="btn btn-sm btn-green" id="btnStartPdfRead" onclick="iniciarTestIngles('reading')">📖 Del PDF abierto</button>
+      </div>
+      <div id="engTestArea"></div>
+    </div>
+
+    <!-- Sub: Micrófono / Speaking -->
+    <div id="eval-speak" class="card" style="display:none;">
+      <h2 id="lblSpeakTitle">Evaluador de Pronunciación (Micrófono)</h2>
+      <p class="muted" id="lblSpeakSub">Pulsa el botón, lee en voz alta la frase sugerida (o habla libremente en inglés) y Sara evaluará tu pronunciación y fluidez.</p>
+      <div class="sara-bubble" id="speakPromptBox" style="margin-top:8px;">"Consistency beats intensity when you stay disciplined every single day."</div>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="btnNewSpeakPrompt" onclick="nuevaFraseSpeaking()">🔄 Otra frase</button>
+        <button class="btn btn-sm btn-pink" id="btnHearPrompt" onclick="hablarSara(currentSpeakPrompt, 'en-US')">🔊 Escuchar</button>
+        <button class="btn btn-sm btn-green" id="btnMic" onclick="iniciarMicrofono()">🎙 Hablar ahora</button>
+      </div>
+      <div id="speakResult" class="muted" style="margin-top:12px;"></div>
+    </div>
+
+    <!-- Sub: Test IQ dinámico -->
+    <div id="eval-iq" class="card" style="display:none;">
+      <h2 id="lblIQTitle">Batería de IQ Variable (ES / EN)</h2>
+      <p class="muted" id="lblIQSub">Preguntas de lógica, secuencias numéricas, analogías y patrones. Si tienes tu clave de Gemini, Sara inventa preguntas inéditas en cada intento.</p>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-amber btn-sm" id="btnStartIQ" onclick="iniciarTestIQ()">⚡ Iniciar Nuevo Test IQ</button>
+      </div>
+      <div id="iqTestArea"></div>
+      <div id="iqHistory" class="muted" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: HABLAR CON SARA -->
   <section id="tab-chat" class="tab">
     <div class="card">
       <h2 id="lblChatTitle">Habla con Sara</h2>
@@ -246,7 +406,7 @@
         <button class="btn btn-sm btn-pink" id="btnConfigApi" onclick="toggleConfigApi()">Configurar IA (Gemini)</button>
       </div>
       <div id="apiConfig" style="display:none; margin-top:10px;">
-        <p class="muted" id="lblApiHelp">Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda y calcule tus calorías con IA en vivo.</p>
+        <p class="muted" id="lblApiHelp">Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda, calcule tus calorías y genere tests dinámicos de inglés e IQ con IA en vivo.</p>
         <input type="password" id="geminiKey" placeholder="AIzaSy...">
         <button class="btn btn-sm" id="btnSaveKey" style="margin-top:6px;" onclick="guardarKey()">Guardar clave</button>
       </div>
@@ -258,6 +418,8 @@
   <button class="active" onclick="switchTab('hoy', this)"><span>🏠</span><span class="nav-lbl">Hoy</span></button>
   <button onclick="switchTab('comida', this)"><span>🥗</span><span class="nav-lbl">Comida</span></button>
   <button onclick="switchTab('leer', this)"><span>📖</span><span class="nav-lbl">Leer</span></button>
+  <button onclick="switchTab('stats', this)"><span>📊</span><span class="nav-lbl">Métricas</span></button>
+  <button onclick="switchTab('eval', this)"><span>🧠</span><span class="nav-lbl">Evaluar</span></button>
   <button onclick="switchTab('chat', this)"><span>💬</span><span class="nav-lbl">Sara</span></button>
 </nav>
 
@@ -268,11 +430,20 @@
   let state = JSON.parse(localStorage.getItem('sara_state')) || {
     xp: 0, streak: 0, lastDoneDate: '', completedToday: {}, todayDate: todayStr(),
     foodsToday: [], totalDeficit: 0, pdfPages: {}, lang: 'es', pdfDark: false,
+    targetWeight: 70.0,
+    engSkills: { grammar: 55, listening: 50, reading: 60, speaking: 45 },
+    iqScore: null, iqHistory: [],
     chat: [
       { from: 'sara', text: 'Hola, Fernando. Ya estoy aquí contigo. No quiero que te sobrecargues, solo que no te sueltes a ti mismo. ¿Qué hacemos primero hoy?' }
     ],
     apiKey: ''
   };
+
+  // Migrar estados anteriores sin errores
+  if (!state.targetWeight) state.targetWeight = 70.0;
+  if (!state.engSkills) state.engSkills = { grammar: 55, listening: 50, reading: 60, speaking: 45 };
+  if (!state.iqHistory) state.iqHistory = [];
+  if (!state.pdfPages) state.pdfPages = {};
 
   let currentLang = state.lang || 'es';
   let pdfDark = state.pdfDark || false;
@@ -284,17 +455,10 @@
 
   const I18N = {
     es: {
-      status: 'En línea • Pendiente de ti',
-      alerts: 'Alertas',
-      langBtn: 'EN',
-      lvl: 'Nivel',
-      streak: 'Racha',
-      estWeight: 'Est. Peso',
-      howWork: '¿Cómo voy entrenando?',
-      noMood: 'Hoy no tengo ganas',
-      missions: 'Misiones de Hoy',
-      done: 'Hecho ✓',
-      mark: 'Marcar',
+      status: 'En línea • Pendiente de ti', alerts: 'Alertas', langBtn: 'EN',
+      lvl: 'Nivel', streak: 'Racha', estWeight: 'Est. Peso',
+      howWork: '¿Cómo voy entrenando?', noMood: 'Hoy no tengo ganas',
+      missions: 'Misiones de Hoy', done: 'Hecho ✓', mark: 'Marcar',
       seriesTitle: 'Series en inglés para ti',
       seriesSub: 'Elegidas según tu perfil (estrategia, tecnología, presión real y psicología):',
       anotherSeries: 'Otra recomendación',
@@ -302,31 +466,36 @@
       foodDesc: 'Escribe todo lo que comiste o coloca las calorías exactas si las sabes. Si tienes tu clave de Gemini en Sara, la IA hará el desglose real.',
       foodPlaceholder: 'Ej: 2 bistecs con ensalada, un vaso grande de nestea, cotufas medianas...',
       foodCalsPlaceholder: 'Calorías manuales (opcional, ej: 450)',
-      btnRegFood: 'Registrar comida',
-      btnResetFood: 'Reiniciar hoy',
+      btnRegFood: 'Registrar comida', btnResetFood: 'Reiniciar hoy',
       foodSummaryTitle: 'Resumen de hoy',
-      foodTodayLabel: 'Calorías consumidas hoy:',
-      foodBalanceLabel: 'Balance estimado hoy:',
-      totalDeficitLabel: 'Déficit acumulado total (incluye hoy):',
-      kgLostLabel: 'kg bajados desde 78 kg',
+      foodTodayLabel: 'Calorías consumidas hoy:', foodBalanceLabel: 'Balance estimado hoy:',
+      totalDeficitLabel: 'Déficit acumulado total (incluye hoy):', kgLostLabel: 'kg bajados desde 78 kg',
       readTitle: 'Lector PDF integrado (Guardado automático)',
       readSub: 'Elige un PDF de tu Pixel 6 Pro. Se abrirá aquí mismo y guardará tu última página automáticamente.',
-      prevPage: '◀ Anterior',
-      nextPage: 'Siguiente ▶',
-      jumpPlaceholder: 'Ir a pág...',
-      goBtn: 'Ir',
-      darkOn: '☀️ PDF Claro',
-      darkOff: '🌙 PDF Oscuro',
-      readPage: '🔊 Leer pág.',
-      stop: '⏹ Detener',
+      prevPage: '◀ Anterior', nextPage: 'Siguiente ▶', jumpPlaceholder: 'Ir a pág...', goBtn: 'Ir',
+      darkOn: '☀️ PDF Claro', darkOff: '🌙 PDF Oscuro', readPage: '🔊 Leer pág.', stop: '⏹ Detener',
       addRead: '+20 min leídos (+25 XP)',
-      chatTitle: 'Habla con Sara',
-      chatPlaceholder: 'Cuéntale a Sara cómo va tu día...',
-      sendBtn: 'Enviar',
-      configApiBtn: 'Configurar IA (Gemini)',
-      apiHelp: 'Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda y calcule tus calorías con IA en vivo.',
+      statsTitle: 'Panel de Progreso Total',
+      statsSub: 'Tu estado actual y cuánto te falta para tus metas de Cuerpo Excelente, Inglés C2 y Agilidad Mental.',
+      kpiBody: 'Cuerpo Excelente', kpiEng: 'Inglés (Meta C2)', kpiCefr: 'Nivel CEFR Est.', kpiIQ: 'Último IQ Est.',
+      bodyGoalTitle: 'Meta: Cuerpo Excelente', engGoalTitle: 'Meta: Inglés C2',
+      radarTitle: 'Balance Global (Cuerpo / Mente / Lenguaje)',
+      saveGoalBtn: 'Guardar', targetWeightPlaceholder: 'Meta peso kg (ej: 70)',
+      subEng: 'Inglés', subSpeak: 'Hablar', subIQ: 'Test IQ',
+      engTestTitle: 'Evaluación de Inglés (A1 → C2)',
+      engTestSub: 'Elige una modalidad para medir tu nivel real. Con Gemini API, Sara genera preguntas nuevas cada vez.',
+      btnGram: '✍️ Escrito', btnList: '🎧 Listening', btnPdfRead: '📖 Del PDF abierto',
+      speakTitle: 'Evaluador de Pronunciación (Micrófono)',
+      speakSub: 'Pulsa el botón, lee en voz alta la frase sugerida (o habla libremente en inglés) y Sara evaluará tu pronunciación y fluidez.',
+      btnNewPrompt: '🔄 Otra frase', btnHearPrompt: '🔊 Escuchar', btnMic: '🎙 Hablar ahora',
+      iqTitle: 'Batería de IQ Variable (ES / EN)',
+      iqSub: 'Preguntas de lógica, secuencias numéricas, analogías y patrones. Con Gemini, Sara inventa preguntas inéditas en cada intento.',
+      btnStartIQ: '⚡ Iniciar Nuevo Test IQ',
+      chatTitle: 'Habla con Sara', chatPlaceholder: 'Cuéntale a Sara cómo va tu día...',
+      sendBtn: 'Enviar', configApiBtn: 'Configurar IA (Gemini)',
+      apiHelp: 'Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda, calcule tus calorías y genere tests dinámicos de inglés e IQ con IA en vivo.',
       saveKeyBtn: 'Guardar clave',
-      nav: ['Hoy', 'Comida', 'Leer', 'Sara'],
+      nav: ['Hoy', 'Comida', 'Leer', 'Métricas', 'Evaluar', 'Sara'],
       habits: [
         { id: 'entreno', title: 'Entrenar (Calistenia en casa)', desc: 'Flexiones, piernas, abdomen — no te descuides.', xp: 35 },
         { id: 'ingles', title: 'Estudiar inglés (20 min)', desc: 'Stimuler / pronunciación / vocabulario.', xp: 25 },
@@ -343,17 +512,10 @@
       ]
     },
     en: {
-      status: 'Online • Looking out for you',
-      alerts: 'Alerts',
-      langBtn: 'ES',
-      lvl: 'Level',
-      streak: 'Streak',
-      estWeight: 'Est. Weight',
-      howWork: 'How is my training?',
-      noMood: "I don't feel like it",
-      missions: "Today's Missions",
-      done: 'Done ✓',
-      mark: 'Check',
+      status: 'Online • Looking out for you', alerts: 'Alerts', langBtn: 'ES',
+      lvl: 'Level', streak: 'Streak', estWeight: 'Est. Weight',
+      howWork: 'How is my training?', noMood: "I don't feel like it",
+      missions: "Today's Missions", done: 'Done ✓', mark: 'Check',
       seriesTitle: 'English shows for you',
       seriesSub: 'Picked for your profile (strategy, tech, real pressure & psychology):',
       anotherSeries: 'Another pick',
@@ -361,31 +523,36 @@
       foodDesc: 'Write everything you ate or enter exact calories. If your Gemini key is set in Sara, AI will estimate the real total.',
       foodPlaceholder: 'Ex: 2 steaks with salad, large iced tea, popcorn...',
       foodCalsPlaceholder: 'Manual calories (optional, ex: 450)',
-      btnRegFood: 'Log meal',
-      btnResetFood: 'Reset today',
+      btnRegFood: 'Log meal', btnResetFood: 'Reset today',
       foodSummaryTitle: "Today's Summary",
-      foodTodayLabel: 'Calories eaten today:',
-      foodBalanceLabel: 'Estimated balance today:',
-      totalDeficitLabel: 'Total cumulative deficit (incl. today):',
-      kgLostLabel: 'kg lost from 78 kg',
+      foodTodayLabel: 'Calories eaten today:', foodBalanceLabel: 'Estimated balance today:',
+      totalDeficitLabel: 'Total cumulative deficit (incl. today):', kgLostLabel: 'kg lost from 78 kg',
       readTitle: 'Built-in PDF Reader (Auto-save)',
       readSub: 'Pick a PDF from your Pixel 6 Pro. It opens right here and auto-saves your last page.',
-      prevPage: '◀ Prev',
-      nextPage: 'Next ▶',
-      jumpPlaceholder: 'Go to page...',
-      goBtn: 'Go',
-      darkOn: '☀️ Light PDF',
-      darkOff: '🌙 Dark PDF',
-      readPage: '🔊 Read page',
-      stop: '⏹ Stop',
+      prevPage: '◀ Prev', nextPage: 'Next ▶', jumpPlaceholder: 'Go to page...', goBtn: 'Go',
+      darkOn: '☀️ Light PDF', darkOff: '🌙 Dark PDF', readPage: '🔊 Read page', stop: '⏹ Stop',
       addRead: '+20 min read (+25 XP)',
-      chatTitle: 'Talk to Sara',
-      chatPlaceholder: 'Tell Sara how your day is going...',
-      sendBtn: 'Send',
-      configApiBtn: 'Configure AI (Gemini)',
-      apiHelp: 'Optional: paste your free Google AI Studio (Gemini) API key so Sara replies and calculates calories with live AI.',
+      statsTitle: 'Total Progress Dashboard',
+      statsSub: 'Your current standing and how much is left to reach an Excellent Body, C2 English, and Mental Agility.',
+      kpiBody: 'Excellent Body', kpiEng: 'English (Goal C2)', kpiCefr: 'Est. CEFR Level', kpiIQ: 'Latest Est. IQ',
+      bodyGoalTitle: 'Goal: Excellent Body', engGoalTitle: 'Goal: C2 English',
+      radarTitle: 'Global Balance (Body / Mind / Language)',
+      saveGoalBtn: 'Save', targetWeightPlaceholder: 'Target weight kg (ex: 70)',
+      subEng: 'English', subSpeak: 'Speak', subIQ: 'IQ Test',
+      engTestTitle: 'English Assessment (A1 → C2)',
+      engTestSub: 'Pick a mode to measure your real level. With Gemini API, Sara creates brand-new questions every time.',
+      btnGram: '✍️ Written', btnList: '🎧 Listening', btnPdfRead: '📖 From Open PDF',
+      speakTitle: 'Pronunciation Evaluator (Mic)',
+      speakSub: 'Tap the button, read the prompt aloud (or speak freely in English), and Sara will score your clarity and fluency.',
+      btnNewPrompt: '🔄 New phrase', btnHearPrompt: '🔊 Listen', btnMic: '🎙 Speak now',
+      iqTitle: 'Dynamic IQ Battery (ES / EN)',
+      iqSub: 'Logic, number sequences, analogies, and patterns. With Gemini, Sara invents unique questions every attempt.',
+      btnStartIQ: '⚡ Start New IQ Test',
+      chatTitle: 'Talk to Sara', chatPlaceholder: 'Tell Sara how your day is going...',
+      sendBtn: 'Send', configApiBtn: 'Configure AI (Gemini)',
+      apiHelp: 'Optional: paste your free Google AI Studio (Gemini) API key so Sara replies, calculates calories, and generates live English & IQ tests.',
       saveKeyBtn: 'Save key',
-      nav: ['Today', 'Food', 'Read', 'Sara'],
+      nav: ['Today', 'Food', 'Read', 'Stats', 'Tests', 'Sara'],
       habits: [
         { id: 'entreno', title: 'Workout (Home Calisthenics)', desc: 'Push-ups, legs, core — stay sharp.', xp: 35 },
         { id: 'ingles', title: 'Study English (20 min)', desc: 'Stimuler / pronunciation / vocabulary.', xp: 25 },
@@ -413,6 +580,15 @@
     state.completedToday = {};
     state.foodsToday = [];
     save();
+  }
+
+  function cefrFromPct(pct) {
+    if (pct >= 92) return 'C2';
+    if (pct >= 78) return 'C1';
+    if (pct >= 62) return 'B2';
+    if (pct >= 46) return 'B1';
+    if (pct >= 28) return 'A2';
+    return 'A1';
   }
 
   function aplicarIdioma() {
@@ -454,6 +630,35 @@
     document.getElementById('btnStopVoice').textContent = t.stop;
     document.getElementById('btnAddRead').textContent = t.addRead;
 
+    document.getElementById('lblStatsTitle').textContent = t.statsTitle;
+    document.getElementById('lblStatsSub').textContent = t.statsSub;
+    document.getElementById('lblKpiBody').textContent = t.kpiBody;
+    document.getElementById('lblKpiEng').textContent = t.kpiEng;
+    document.getElementById('lblKpiCefr').textContent = t.kpiCefr;
+    document.getElementById('lblKpiIQ').textContent = t.kpiIQ;
+    document.getElementById('lblBodyGoalTitle').textContent = t.bodyGoalTitle;
+    document.getElementById('lblEngGoalTitle').textContent = t.engGoalTitle;
+    document.getElementById('lblRadarTitle').textContent = t.radarTitle;
+    document.getElementById('btnSaveGoalWeight').textContent = t.saveGoalBtn;
+    document.getElementById('targetWeightInput').placeholder = t.targetWeightPlaceholder;
+
+    document.getElementById('lblSubEng').textContent = t.subEng;
+    document.getElementById('lblSubSpeak').textContent = t.subSpeak;
+    document.getElementById('lblSubIQ').textContent = t.subIQ;
+    document.getElementById('lblEngTestTitle').textContent = t.engTestTitle;
+    document.getElementById('lblEngTestSub').textContent = t.engTestSub;
+    document.getElementById('btnStartGram').textContent = t.btnGram;
+    document.getElementById('btnStartList').textContent = t.btnList;
+    document.getElementById('btnStartPdfRead').textContent = t.btnPdfRead;
+    document.getElementById('lblSpeakTitle').textContent = t.speakTitle;
+    document.getElementById('lblSpeakSub').textContent = t.speakSub;
+    document.getElementById('btnNewSpeakPrompt').textContent = t.btnNewPrompt;
+    document.getElementById('btnHearPrompt').textContent = t.btnHearPrompt;
+    document.getElementById('btnMic').textContent = t.btnMic;
+    document.getElementById('lblIQTitle').textContent = t.iqTitle;
+    document.getElementById('lblIQSub').textContent = t.iqSub;
+    document.getElementById('btnStartIQ').textContent = t.btnStartIQ;
+
     document.getElementById('lblChatTitle').textContent = t.chatTitle;
     document.getElementById('chatInput').placeholder = t.chatPlaceholder;
     document.getElementById('btnSendChat').textContent = t.sendBtn;
@@ -470,6 +675,105 @@
 
     recomendarSerie();
     render();
+  }
+
+  function renderMetrics() {
+    const todayCals = state.foodsToday.reduce((a, b) => a + b.cals, 0);
+    const deficitHoy = todayCals > 0 ? (TDEE - todayCals) : 0;
+    const deficitTotalVivo = state.totalDeficit + deficitHoy;
+    const kgLost = deficitTotalVivo / 7700;
+    const currentWeight = Math.max(45, START_WEIGHT - kgLost);
+    const targetWeight = state.targetWeight || 70.0;
+    const totalToLose = Math.max(0.5, START_WEIGHT - targetWeight);
+    const bodyPct = Math.min(100, Math.max(0, Math.round((kgLost / totalToLose) * 100)));
+    const kgRemaining = Math.max(0, currentWeight - targetWeight);
+
+    const sk = state.engSkills;
+    const engPct = Math.round((sk.grammar + sk.listening + sk.reading + sk.speaking) / 4);
+    const engLeft = Math.max(0, 100 - engPct);
+    const cefr = cefrFromPct(engPct);
+
+    document.getElementById('kpiBodyPct').textContent = bodyPct + '%';
+    document.getElementById('kpiEngPct').textContent = engPct + '%';
+    document.getElementById('kpiEngLvl').textContent = cefr;
+    document.getElementById('kpiIQ').textContent = state.iqScore ? state.iqScore : '--';
+
+    // Rings
+    const rb = document.getElementById('ringBody');
+    rb.style.background = `conic-gradient(var(--accent) ${bodyPct * 3.6}deg, #1e293b 0deg)`;
+    document.getElementById('ringBodyText').textContent = bodyPct + '%';
+
+    const re = document.getElementById('ringEng');
+    re.style.background = `conic-gradient(var(--pink) ${engPct * 3.6}deg, #1e293b 0deg)`;
+    document.getElementById('ringEngText').textContent = engPct + '%';
+
+    if (currentLang === 'en') {
+      document.getElementById('bodyGoalDetail').textContent = `Est. Weight: ${currentWeight.toFixed(2)} kg / Goal: ${targetWeight} kg`;
+      document.getElementById('bodyGoalRemaining').textContent = `Remaining: ${kgRemaining.toFixed(2)} kg (${100 - bodyPct}% to go)`;
+      document.getElementById('engGoalDetail').textContent = `Current CEFR: ${cefr} (${engPct}%)`;
+      document.getElementById('engGoalRemaining').textContent = `Remaining for C2: ${engLeft}%`;
+    } else {
+      document.getElementById('bodyGoalDetail').textContent = `Peso est.: ${currentWeight.toFixed(2)} kg / Meta: ${targetWeight} kg`;
+      document.getElementById('bodyGoalRemaining').textContent = `Te faltan: ${kgRemaining.toFixed(2)} kg (${100 - bodyPct}% por completar)`;
+      document.getElementById('engGoalDetail').textContent = `Nivel CEFR actual: ${cefr} (${engPct}%)`;
+      document.getElementById('engGoalRemaining').textContent = `Te falta para C2: ${engLeft}%`;
+    }
+
+    // Skill bars
+    const setBar = (idVal, idBar, val) => {
+      document.getElementById(idVal).textContent = val + '%';
+      document.getElementById(idBar).style.width = val + '%';
+    };
+    setBar('valSkillGram', 'barSkillGram', sk.grammar);
+    setBar('valSkillList', 'barSkillList', sk.listening);
+    setBar('valSkillRead', 'barSkillRead', sk.reading);
+    setBar('valSkillSpeak', 'barSkillSpeak', sk.speaking);
+
+    // IQ History
+    const histEl = document.getElementById('iqHistory');
+    if (histEl && state.iqHistory.length > 0) {
+      const label = currentLang === 'en' ? 'Recent IQ scores: ' : 'Historial de IQ reciente: ';
+      histEl.textContent = label + state.iqHistory.slice(-5).map(h => `${h.score} (${h.date})`).join(' • ');
+    }
+
+    // Simple Canvas Bar Chart (Body, Mind/IQ, English, Consistency)
+    const c = document.getElementById('metricsCanvas');
+    if (c) {
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      const iqPct = state.iqScore ? Math.min(100, Math.round(((state.iqScore - 70) / 80) * 100)) : 50;
+      const xpPct = Math.min(100, Math.round((state.xp / 500) * 100));
+      const data = [
+        { lbl: currentLang === 'en' ? 'Body' : 'Cuerpo', val: bodyPct, col: '#38bdf8' },
+        { lbl: currentLang === 'en' ? 'English' : 'Inglés', val: engPct, col: '#e879f9' },
+        { lbl: currentLang === 'en' ? 'Mind(IQ)' : 'Mente', val: iqPct, col: '#fbbf24' },
+        { lbl: currentLang === 'en' ? 'XP Goal' : 'Disciplina', val: xpPct, col: '#34d399' }
+      ];
+      const barW = 46, gap = 28, startX = 26, baseY = 152, maxH = 115;
+      data.forEach((d, i) => {
+        const x = startX + i * (barW + gap);
+        const h = Math.max(4, (d.val / 100) * maxH);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x, baseY - maxH, barW, maxH);
+        ctx.fillStyle = d.col;
+        ctx.fillRect(x, baseY - h, barW, h);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 12px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.val + '%', x + barW / 2, baseY - h - 6);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px system-ui';
+        ctx.fillText(d.lbl, x + barW / 2, baseY + 18);
+      });
+    }
+  }
+
+  function guardarMetaPeso() {
+    const val = parseFloat(document.getElementById('targetWeightInput').value);
+    if (isNaN(val) || val < 45 || val > 140) return;
+    state.targetWeight = val;
+    document.getElementById('targetWeightInput').value = '';
+    save();
   }
 
   function render() {
@@ -525,6 +829,8 @@
     const cb = document.getElementById('chatBox');
     cb.innerHTML = state.chat.map(m => `<div class="msg ${m.from}">${m.text}</div>`).join('');
     cb.scrollTop = cb.scrollHeight;
+
+    renderMetrics();
   }
 
   function toggleLang() {
@@ -552,7 +858,7 @@
     const utter = new SpeechSynthesisUtterance(texto);
     const targetLang = forceLang || (currentLang === 'en' ? 'en-US' : 'es-ES');
     utter.lang = targetLang;
-    utter.rate = 0.98;
+    utter.rate = 0.96;
     utter.pitch = 1.05;
     const voices = window.speechSynthesis.getVoices();
     const female = voices.find(v =>
@@ -578,6 +884,8 @@
         state.streak += 1;
         state.lastDoneDate = todayStr();
       }
+      if (id === 'ingles') state.engSkills.grammar = Math.min(100, state.engSkills.grammar + 1);
+      if (id === 'audio') state.engSkills.listening = Math.min(100, state.engSkills.listening + 1);
       if (id === 'entreno') {
         const msg = currentLang === 'en'
           ? 'Awesome job training today! Every calisthenics session builds strength, posture, and mental clarity.'
@@ -658,18 +966,14 @@
     return matches > 0 ? total : 300;
   }
 
-  async function estimarConGemini(txt) {
+  async function callGeminiRaw(prompt) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `Estimate the total approximate calories (kcal) for this food or list of foods. Reply ONLY with a single integer number, no text, no commas:\n${txt}` }] }]
-      })
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
     });
     const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const num = parseInt(raw.replace(/[^\d]/g, ''), 10);
-    return isNaN(num) ? null : num;
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
   }
 
   async function registrarComida() {
@@ -685,8 +989,9 @@
       if (state.apiKey) {
         status.textContent = currentLang === 'en' ? 'Estimating calories with AI (Gemini)...' : 'Calculando calorías con IA (Gemini)...';
         try {
-          const aiCals = await estimarConGemini(desc);
-          if (aiCals) { cals = aiCals; source = 'AI'; }
+          const raw = await callGeminiRaw(`Estimate total approximate calories (kcal) for: ${desc}. Reply ONLY with a single integer number.`);
+          const num = parseInt(raw.replace(/[^\d]/g, ''), 10);
+          if (!isNaN(num)) { cals = num; source = 'AI'; }
         } catch (e) { console.warn(e); }
       }
       if (isNaN(cals)) {
@@ -715,6 +1020,7 @@
     save();
   }
 
+  /* ---------------- PDF.js ---------------- */
   async function cargarPDF(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -785,10 +1091,249 @@
   function sumarLectura() {
     state.xp += 25;
     state.completedToday['lectura'] = true;
+    state.engSkills.reading = Math.min(100, state.engSkills.reading + 1);
     pushSara(currentLang === 'en' ? 'Added +20 min of reading and +25 XP. Keep your mind sharp.' : 'Sumaste +20 min de lectura y +25 XP. Leer en formato largo mantiene tu mente afilada.');
     save();
   }
 
+  /* ---------------- EVALUACIONES: INGLÉS ---------------- */
+  const ENG_GRAM_BANK = [
+    { q: 'By next year, she ____ her master’s degree.', opts: ['will finish', 'will have finished', 'finishes', 'has finished'], ans: 1 },
+    { q: 'Had I known about the outage, I ____ earlier.', opts: ['left', 'would leave', 'would have left', 'had left'], ans: 2 },
+    { q: 'He insisted ____ paying for dinner.', opts: ['on', 'in', 'for', 'to'], ans: 0 },
+    { q: 'The report was so ____ that nobody doubted the findings.', opts: ['ambiguous', 'compelling', 'negligent', 'redundant'], ans: 1 },
+    { q: 'Scarcely ____ the office when the rain started.', opts: ['I left', 'I had left', 'had I left', 'did I leave'], ans: 2 },
+    { q: 'She is used to ____ under strict deadlines.', opts: ['work', 'working', 'worked', 'be working'], ans: 1 }
+  ];
+
+  const ENG_LIST_BANK = [
+    { audio: 'Despite the heavy traffic, the logistics team delivered all pharmaceutical packages ahead of schedule.', q: 'What did the logistics team do?', opts: ['Cancelled deliveries', 'Delivered early despite traffic', 'Delayed the packages', 'Lost the cargo'], ans: 1 },
+    { audio: 'If you consistently practice speaking for twenty minutes a day, your fluency will surpass B2 within months.', q: 'What is the main condition mentioned?', opts: ['Reading only books', 'Daily 20-minute speaking practice', 'Taking a break', 'Watching movies muted'], ans: 1 },
+    { audio: 'The server went down because of a memory leak that had gone unnoticed for weeks.', q: 'Why did the server fail?', opts: ['Power outage', 'Hardware theft', 'An unnoticed memory leak', 'User password error'], ans: 2 }
+  ];
+
+  const SPEAK_PROMPTS = [
+    'Consistency beats intensity when you stay disciplined every single day.',
+    'Strategic thinking means protecting your time and focusing on high-leverage actions.',
+    'Even when progress feels invisible, small daily improvements compound over time.',
+    'I am building a stronger body, a sharper mind, and near-native English fluency.'
+  ];
+  let currentSpeakPrompt = SPEAK_PROMPTS[0];
+
+  function switchEval(mode, btn) {
+    ['eng', 'speak', 'iq'].forEach(m => {
+      document.getElementById('eval-' + m).style.display = (m === mode ? 'block' : 'none');
+    });
+    document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  let activeQuiz = { items: [], idx: 0, score: 0, mode: '' };
+
+  async function iniciarTestIngles(mode) {
+    const area = document.getElementById('engTestArea');
+    area.innerHTML = `<p class="muted">${currentLang === 'en' ? 'Preparing test...' : 'Preparando evaluación...'}</p>`;
+    let items = [];
+
+    if (mode === 'reading') {
+      if (!pdfDoc) {
+        area.innerHTML = `<p class="muted">${currentLang === 'en' ? 'Open a PDF first in the Read tab so Sara can extract a passage from it.' : 'Primero abre un PDF en la pestaña Leer para que Sara extraiga un fragmento de tu libro.'}</p>`;
+        return;
+      }
+      const page = await pdfDoc.getPage(currentPage);
+      const tc = await page.getTextContent();
+      const excerpt = tc.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim().slice(0, 480);
+      if (!excerpt || excerpt.length < 40) {
+        area.innerHTML = `<p class="muted">${currentLang === 'en' ? 'Not enough readable text on this PDF page.' : 'No hay suficiente texto legible en esta página del PDF.'}</p>`;
+        return;
+      }
+      if (state.apiKey) {
+        try {
+          const raw = await callGeminiRaw(`Based on this excerpt, generate 3 English reading comprehension multiple choice questions in JSON array format: [{"q":"...","opts":["a","b","c","d"],"ans":0}]. Return ONLY valid JSON.\nExcerpt: ${excerpt}`);
+          const cleaned = raw.replace(/```json|```/g, '').trim();
+          items = JSON.parse(cleaned).map(x => ({ ...x, excerpt }));
+        } catch (e) { console.warn(e); }
+      }
+      if (!items.length) {
+        const words = excerpt.split(' ').filter(w => w.length > 6 && /^[a-zA-Z]+$/.test(w));
+        const target = words[Math.floor(words.length / 2)] || 'system';
+        items = [{
+          excerpt,
+          q: `Which word fits the blank from the passage you just read?`,
+          opts: [target, 'banana', 'mountain', 'yesterday'],
+          ans: 0
+        }];
+      }
+    } else if (mode === 'grammar') {
+      if (state.apiKey) {
+        try {
+          const raw = await callGeminiRaw(`Generate 4 unique English CEFR B1-C2 grammar & vocabulary multiple choice questions as a JSON array: [{"q":"...","opts":["a","b","c","d"],"ans":0}]. Return ONLY valid JSON.`);
+          items = JSON.parse(raw.replace(/```json|```/g, '').trim());
+        } catch (e) { console.warn(e); }
+      }
+      if (!items.length) items = [...ENG_GRAM_BANK].sort(() => Math.random() - 0.5).slice(0, 4);
+    } else if (mode === 'listening') {
+      items = [...ENG_LIST_BANK].sort(() => Math.random() - 0.5).slice(0, 3);
+    }
+
+    activeQuiz = { items, idx: 0, score: 0, mode };
+    renderEngQuestion();
+  }
+
+  function renderEngQuestion() {
+    const area = document.getElementById('engTestArea');
+    if (activeQuiz.idx >= activeQuiz.items.length) {
+      const pct = Math.round((activeQuiz.score / activeQuiz.items.length) * 100);
+      const key = activeQuiz.mode === 'listening' ? 'listening' : (activeQuiz.mode === 'reading' ? 'reading' : 'grammar');
+      state.engSkills[key] = Math.round((state.engSkills[key] * 0.4) + (pct * 0.6));
+      state.xp += 20;
+      const cefr = cefrFromPct(state.engSkills[key]);
+      area.innerHTML = `<div class="sara-bubble"><strong>${currentLang === 'en' ? 'Result' : 'Resultado'}:</strong> ${activeQuiz.score}/${activeQuiz.items.length} (${pct}%) — ${currentLang === 'en' ? 'Updated skill level' : 'Nivel actualizado'}: <strong>${cefr}</strong> (+20 XP)</div>`;
+      save();
+      return;
+    }
+    const item = activeQuiz.items[activeQuiz.idx];
+    let html = `<p class="muted">${activeQuiz.idx + 1} / ${activeQuiz.items.length}</p>`;
+    if (item.excerpt) html += `<div class="sara-bubble" style="font-size:0.8rem;">"${item.excerpt}..."</div>`;
+    if (item.audio) {
+      html += `<button class="btn btn-sm btn-pink" style="margin:6px 0;" onclick="hablarSara('${item.audio.replace(/'/g, "\\'")}', 'en-US')">🔊 ${currentLang === 'en' ? 'Play audio' : 'Reproducir audio'}</button>`;
+    }
+    html += `<p style="margin:8px 0;"><strong>${item.q}</strong></p>`;
+    item.opts.forEach((o, i) => {
+      html += `<button class="quiz-opt" onclick="responderEng(${i}, this)">${o}</button>`;
+    });
+    area.innerHTML = html;
+  }
+
+  function responderEng(choice, btn) {
+    const item = activeQuiz.items[activeQuiz.idx];
+    const buttons = document.querySelectorAll('#engTestArea .quiz-opt');
+    buttons.forEach(b => b.disabled = true);
+    if (choice === item.ans) {
+      btn.classList.add('correct');
+      activeQuiz.score++;
+    } else {
+      btn.classList.add('wrong');
+      if (buttons[item.ans]) buttons[item.ans].classList.add('correct');
+    }
+    setTimeout(() => {
+      activeQuiz.idx++;
+      renderEngQuestion();
+    }, 900);
+  }
+
+  /* ---------------- MICRÓFONO / SPEAKING ---------------- */
+  function nuevaFraseSpeaking() {
+    currentSpeakPrompt = SPEAK_PROMPTS[Math.floor(Math.random() * SPEAK_PROMPTS.length)];
+    document.getElementById('speakPromptBox').textContent = `"${currentSpeakPrompt}"`;
+  }
+
+  function iniciarMicrofono() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const out = document.getElementById('speakResult');
+    if (!SpeechRec) {
+      out.textContent = currentLang === 'en' ? 'Speech recognition is not supported on this browser. Try Chrome on Android.' : 'Tu navegador no soporta reconocimiento de voz. Usa Chrome en Android.';
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    out.textContent = currentLang === 'en' ? 'Listening... speak now in English.' : 'Escuchando... habla ahora en inglés.';
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript;
+      const targetWords = currentSpeakPrompt.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/);
+      const spokenWords = spoken.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/);
+      const hits = targetWords.filter(w => spokenWords.includes(w)).length;
+      const score = Math.min(100, Math.round((hits / Math.max(1, targetWords.length)) * 100));
+      state.engSkills.speaking = Math.round((state.engSkills.speaking * 0.4) + (score * 0.6));
+      state.xp += 15;
+      out.innerHTML = `<div class="sara-bubble"><strong>${currentLang === 'en' ? 'You said' : 'Dijiste'}:</strong> "${spoken}"<br><strong>${currentLang === 'en' ? 'Accuracy' : 'Precisión'}:</strong> ${score}% (+15 XP)</div>`;
+      save();
+    };
+    rec.onerror = () => {
+      out.textContent = currentLang === 'en' ? 'Could not hear clearly. Try again.' : 'No pude escuchar con claridad. Intenta de nuevo.';
+    };
+    rec.start();
+  }
+
+  /* ---------------- TEST IQ DINÁMICO ---------------- */
+  const IQ_BANK_ES = [
+    { q: '¿Qué número sigue en la secuencia: 2, 6, 12, 20, 30, ...?', opts: ['36', '40', '42', '48'], ans: 2 },
+    { q: 'Si todos los Bloops son Razzies y todos los Razzies son Lazzies, ¿todos los Bloops son Lazzies?', opts: ['Sí', 'No', 'Solo algunos', 'No se puede saber'], ans: 0 },
+    { q: 'Un libro y un lápiz cuestan $1.10 en total. El libro cuesta $1.00 más que el lápiz. ¿Cuánto cuesta el lápiz?', opts: ['$0.10', '$0.05', '$0.15', '$0.01'], ans: 1 },
+    { q: 'Analogía: Reloj es a Tiempo como Termómetro es a...', opts: ['Fiebre', 'Mercurio', 'Temperatura', 'Clima'], ans: 2 },
+    { q: '¿Qué número falta? 3, 9, 27, __, 243', opts: ['54', '72', '81', '90'], ans: 2 },
+    { q: 'Si 5 máquinas hacen 5 piezas en 5 minutos, ¿cuánto tardan 100 máquinas en hacer 100 piezas?', opts: ['100 min', '5 min', '20 min', '1 min'], ans: 1 }
+  ];
+
+  const IQ_BANK_EN = [
+    { q: 'What number comes next: 2, 6, 12, 20, 30, ...?', opts: ['36', '40', '42', '48'], ans: 2 },
+    { q: 'If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops definitely Lazzies?', opts: ['Yes', 'No', 'Only some', 'Cannot be determined'], ans: 0 },
+    { q: 'A book and a pen cost $1.10 total. The book costs $1.00 more than the pen. How much does the pen cost?', opts: ['$0.10', '$0.05', '$0.15', '$0.01'], ans: 1 },
+    { q: 'Analogy: Clock is to Time as Thermometer is to...', opts: ['Fever', 'Mercury', 'Temperature', 'Weather'], ans: 2 },
+    { q: 'Missing number: 3, 9, 27, __, 243', opts: ['54', '72', '81', '90'], ans: 2 },
+    { q: 'If 5 machines make 5 widgets in 5 minutes, how long do 100 machines take to make 100 widgets?', opts: ['100 min', '5 min', '20 min', '1 min'], ans: 1 }
+  ];
+
+  let iqQuiz = { items: [], idx: 0, score: 0 };
+
+  async function iniciarTestIQ() {
+    const area = document.getElementById('iqTestArea');
+    area.innerHTML = `<p class="muted">${currentLang === 'en' ? 'Sara is generating a fresh IQ battery...' : 'Sara está generando una nueva batería de IQ...'}</p>`;
+    let items = [];
+    if (state.apiKey) {
+      try {
+        const langName = currentLang === 'en' ? 'English' : 'Spanish';
+        const raw = await callGeminiRaw(`Generate 5 completely unique IQ / logical reasoning multiple choice questions (number sequences, deductive logic, verbal analogies) in ${langName}. Seed: ${Date.now()}. Return ONLY a valid JSON array: [{"q":"...","opts":["a","b","c","d"],"ans":0}].`);
+        items = JSON.parse(raw.replace(/```json|```/g, '').trim());
+      } catch (e) { console.warn(e); }
+    }
+    if (!items.length) {
+      const bank = currentLang === 'en' ? IQ_BANK_EN : IQ_BANK_ES;
+      items = [...bank].sort(() => Math.random() - 0.5).slice(0, 5);
+    }
+    iqQuiz = { items, idx: 0, score: 0 };
+    renderIQQuestion();
+  }
+
+  function renderIQQuestion() {
+    const area = document.getElementById('iqTestArea');
+    if (iqQuiz.idx >= iqQuiz.items.length) {
+      const ratio = iqQuiz.score / iqQuiz.items.length;
+      const estIQ = Math.round(85 + ratio * 55); // Estimación referencial 85–140
+      state.iqScore = estIQ;
+      state.iqHistory.push({ score: estIQ, date: todayStr() });
+      state.xp += 30;
+      area.innerHTML = `<div class="sara-bubble"><strong>${currentLang === 'en' ? 'Estimated IQ' : 'IQ Estimado'}: ${estIQ}</strong> (${iqQuiz.score}/${iqQuiz.items.length} ${currentLang === 'en' ? 'correct' : 'aciertos'}). +30 XP!</div>`;
+      save();
+      return;
+    }
+    const item = iqQuiz.items[iqQuiz.idx];
+    let html = `<p class="muted">${iqQuiz.idx + 1} / ${iqQuiz.items.length}</p><p style="margin:8px 0;"><strong>${item.q}</strong></p>`;
+    item.opts.forEach((o, i) => {
+      html += `<button class="quiz-opt" onclick="responderIQ(${i}, this)">${o}</button>`;
+    });
+    area.innerHTML = html;
+  }
+
+  function responderIQ(choice, btn) {
+    const item = iqQuiz.items[iqQuiz.idx];
+    const buttons = document.querySelectorAll('#iqTestArea .quiz-opt');
+    buttons.forEach(b => b.disabled = true);
+    if (choice === item.ans) {
+      btn.classList.add('correct');
+      iqQuiz.score++;
+    } else {
+      btn.classList.add('wrong');
+      if (buttons[item.ans]) buttons[item.ans].classList.add('correct');
+    }
+    setTimeout(() => {
+      iqQuiz.idx++;
+      renderIQQuestion();
+    }, 900);
+  }
+
+  /* ---------------- CHAT ---------------- */
   function pushSara(text) {
     state.chat.push({ from: 'sara', text });
   }
@@ -807,17 +1352,10 @@
 
     if (state.apiKey) {
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `You are Sara, a warm, empathetic yet firm female AI companion (Blade Runner style) talking to Fernando. He does home calisthenics, studies English and coding, tracks calories from 78 kg. ${langRule} Keep your reply brief, supportive, and practical for: ${txt}` }] }]
-          })
-        });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || (currentLang === 'en' ? "I hear you, Fernando. Take it one step at a time today." : "Te escucho, Fernando. Sigue paso a paso hoy.");
-        pushSara(reply);
-        hablarSara(reply);
+        const reply = await callGeminiRaw(`You are Sara, a warm, empathetic yet firm female AI companion (Blade Runner style) talking to Fernando. He does home calisthenics, studies English and coding, tracks calories from 78 kg. ${langRule} Keep your reply brief, supportive, and practical for: ${txt}`);
+        const finalReply = reply || (currentLang === 'en' ? "I hear you, Fernando. Take it one step at a time today." : "Te escucho, Fernando. Sigue paso a paso hoy.");
+        pushSara(finalReply);
+        hablarSara(finalReply);
       } catch {
         pushSara(currentLang === 'en' ? "Couldn't reach the cloud right now, but I'm still here offline with you. Keep going." : "No pude conectarme a la nube ahora mismo, pero sigo aquí contigo offline.");
       }
@@ -875,6 +1413,7 @@
     document.getElementById('tab-' + name).classList.add('active');
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (name === 'stats') renderMetrics();
   }
 
   // Init
