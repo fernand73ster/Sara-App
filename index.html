@@ -120,6 +120,9 @@
     nav button.active { color: var(--accent); font-weight: 600; }
     nav button span { font-size: 1.2rem; }
     .tag { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(56,189,248,0.15); color: var(--accent); margin-right: 4px; margin-top: 4px; }
+      #pdfCanvas.dark-pdf {
+      filter: invert(0.92) hue-rotate(180deg);
+      }
   </style>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
@@ -145,6 +148,12 @@
     <div class="stat-pill">Est. Peso <strong id="estWeight">--</strong> kg</div>
   </div>
   <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+       <div style="display:flex; gap:6px;">
+      <button class="btn btn-sm" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="btn btn-sm btn-pink" id="alertsBtn" onclick="pedirNotificaciones()">Alertas</button>
+       </div>
+    
+    
 </header>
 
 <main>
@@ -213,6 +222,12 @@
           <input type="number" id="jumpPageInput" placeholder="Ir a pág..." style="margin-top:0; padding:6px 10px;">
           <button class="btn btn-sm" onclick="irAPagina()">Ir</button>
         </div>
+                  <div class="btn-row" style="margin-bottom:10px;">
+          <button class="btn btn-sm" id="darkPdfBtn" onclick="togglePdfDark()">🌙 PDF Oscuro</button>
+          <button class="btn btn-sm btn-pink" id="readPdfBtn" onclick="leerPaginaPDF()">🔊 Leer pág.</button>
+          <button class="btn btn-sm" onclick="detenerVoz()">⏹ Detener</button>
+                  </div>
+          
         <div style="overflow:auto; background:#fff; border-radius:10px; border:1px solid var(--border); padding:4px;">
           <canvas id="pdfCanvas" style="width:100%; height:auto; display:block;"></canvas>
         </div>
@@ -619,6 +634,128 @@
     document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
+  let currentLang = state.lang || 'es';
+  let pdfDark = state.pdfDark || false;
+
+  const I18N = {
+    es: {
+      status: 'En línea • Pendiente de ti',
+      alerts: 'Alertas',
+      howWork: '¿Cómo voy entrenando?',
+      noMood: 'Hoy no tengo ganas',
+      missions: 'Misiones de Hoy',
+      seriesTitle: 'Series en inglés para ti',
+      seriesSub: 'Elegidas según tu perfil (estrategia, tecnología, presión real y psicología):',
+      anotherSeries: 'Otra recomendación',
+      readTitle: 'Lector PDF integrado (Guardado automático)',
+      darkOn: '☀️ PDF Claro',
+      darkOff: '🌙 PDF Oscuro',
+      readPage: '🔊 Leer pág.',
+      stop: '⏹ Detener',
+      addRead: '+20 min leídos (+25 XP)',
+      langBtn: 'EN'
+    },
+    en: {
+      status: 'Online • Looking out for you',
+      alerts: 'Alerts',
+      howWork: 'How is my training?',
+      noMood: "I don't feel like it",
+      missions: "Today's Missions",
+      seriesTitle: 'English shows for you',
+      seriesSub: 'Picked for your profile (strategy, tech, pressure & psychology):',
+      anotherSeries: 'Another pick',
+      readTitle: 'Built-in PDF Reader (Auto-save)',
+      darkOn: '☀️ Light PDF',
+      darkOff: '🌙 Dark PDF',
+      readPage: '🔊 Read page',
+      stop: '⏹ Stop',
+      addRead: '+20 min read (+25 XP)',
+      langBtn: 'ES'
+    }
+  };
+
+  function aplicarIdioma() {
+    const t = I18N[currentLang];
+    document.getElementById('statusText').textContent = t.status;
+    document.getElementById('alertsBtn').textContent = t.alerts;
+    document.getElementById('langBtn').textContent = t.langBtn;
+    document.getElementById('darkPdfBtn').textContent = pdfDark ? t.darkOn : t.darkOff;
+    document.getElementById('readPdfBtn').textContent = t.readPage;
+
+    // Etiquetas de botones de la pestaña Hoy y Leer
+    const hoyBtns = document.querySelectorAll('#tab-hoy .btn-row button');
+    if (hoyBtns[0]) hoyBtns[0].textContent = t.howWork;
+    if (hoyBtns[1]) hoyBtns[1].textContent = t.noMood;
+    if (hoyBtns[2]) hoyBtns[2].textContent = t.anotherSeries;
+
+    const hoyH2 = document.querySelectorAll('#tab-hoy h2');
+    if (hoyH2[0]) hoyH2[0].childNodes[0].nodeValue = t.missions + ' ';
+    if (hoyH2[1]) hoyH2[1].textContent = t.seriesTitle;
+
+    const leerH2 = document.querySelector('#tab-leer h2');
+    if (leerH2) leerH2.textContent = t.readTitle;
+
+    const canvas = document.getElementById('pdfCanvas');
+    if (canvas) canvas.classList.toggle('dark-pdf', pdfDark);
+  }
+
+  function toggleLang() {
+    currentLang = currentLang === 'es' ? 'en' : 'es';
+    state.lang = currentLang;
+    save();
+    aplicarIdioma();
+    hablarSara(
+      currentLang === 'en'
+        ? "English mode activated, Fernando. I'm right here with you."
+        : "Modo español activado, Fernando. Sigo aquí contigo."
+    );
+  }
+
+  function togglePdfDark() {
+    pdfDark = !pdfDark;
+    state.pdfDark = pdfDark;
+    save();
+    aplicarIdioma();
+  }
+
+  function hablarSara(texto, forceLang) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(texto);
+    const targetLang = forceLang || (currentLang === 'en' ? 'en-US' : 'es-ES');
+    utter.lang = targetLang;
+    utter.rate = 0.98;
+    utter.pitch = 1.05;
+
+    const voices = window.speechSynthesis.getVoices();
+    const female = voices.find(v =>
+      v.lang.toLowerCase().startsWith(targetLang.slice(0, 2)) &&
+      /female|samantha|monica|helena|sabina|google us english|google español/i.test(v.name)
+    );
+    if (female) utter.voice = female;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function detenerVoz() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+
+  async function leerPaginaPDF() {
+    if (!pdfDoc) {
+      hablarSara(currentLang === 'en' ? 'Please open a PDF first.' : 'Primero abre un archivo PDF.');
+      return;
+    }
+    const page = await pdfDoc.getPage(currentPage);
+    const textContent = await page.getTextContent();
+    const text = textContent.items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+    if (!text) {
+      hablarSara(currentLang === 'en' ? 'This page has no readable text.' : 'Esta página no tiene texto legible.');
+      return;
+    }
+    hablarSara(text, currentLang === 'en' ? 'en-US' : 'es-ES');
+  }
+
+  aplicarIdioma();
 
   // Init
   recomendarSerie();
