@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+    <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0b0f19">
@@ -121,6 +121,9 @@
     nav button span { font-size: 1.2rem; }
     .tag { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(56,189,248,0.15); color: var(--accent); margin-right: 4px; margin-top: 4px; }
   </style>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+      
 </head>
 <body>
 
@@ -193,20 +196,34 @@
     </div>
   </section>
 
-  <!-- TAB 3: LEER & PDF -->
+    <!-- TAB 3: LEER & PDF -->
   <section id="tab-leer" class="tab">
     <div class="card">
-      <h2>Lector PDF local (Offline)</h2>
-      <p class="muted">Elige un PDF de tu Pixel 6 Pro y ábrelo con el lector de tu teléfono, mientras sumas XP aquí.</p>
+      <h2>Lector PDF integrado (Guardado automático)</h2>
+      <p class="muted">Elige un PDF de tu Pixel 6 Pro. Se abrirá aquí mismo y guardará tu última página automáticamente.</p>
       <input type="file" id="pdfInput" accept="application/pdf" onchange="cargarPDF(event)">
-      <div id="pdfActions" style="display:none; margin-top:12px;">
-        <a id="openPdfBtn" class="btn btn-green" target="_blank" rel="noopener" style="display:inline-block; text-decoration:none;">Abrir PDF seleccionado</a>
+
+      <div id="pdfControls" style="display:none; margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <button class="btn btn-sm" onclick="cambiarPagina(-1)">◀ Anterior</button>
+          <span class="muted" id="pageIndicator">Pág. 1 / 1</span>
+          <button class="btn btn-sm" onclick="cambiarPagina(1)">Siguiente ▶</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+          <input type="number" id="jumpPageInput" placeholder="Ir a pág..." style="margin-top:0; padding:6px 10px;">
+          <button class="btn btn-sm" onclick="irAPagina()">Ir</button>
+        </div>
+        <div style="overflow:auto; background:#fff; border-radius:10px; border:1px solid var(--border); padding:4px;">
+          <canvas id="pdfCanvas" style="width:100%; height:auto; display:block;"></canvas>
+        </div>
       </div>
+
       <div class="btn-row">
         <button class="btn btn-green btn-sm" onclick="sumarLectura()">+20 min leídos (+25 XP)</button>
       </div>
     </div>
   </section>
+
 
 
   <!-- TAB 4: HABLAR CON SARA -->
@@ -467,17 +484,67 @@
     save();
   }
 
-    let lastPdfUrl = null;
-  function cargarPDF(e) {
+      let pdfDoc = null;
+  let currentPdfName = null;
+  let currentPage = 1;
+  let pageRendering = false;
+
+  async function cargarPDF(e) {
     const file = e.target.files[0];
     if (!file) return;
-    if (lastPdfUrl) URL.revokeObjectURL(lastPdfUrl);
-    lastPdfUrl = URL.createObjectURL(file);
-    const btn = document.getElementById('openPdfBtn');
-    btn.href = lastPdfUrl;
-    btn.textContent = `Abrir: ${file.name}`;
-    document.getElementById('pdfActions').style.display = 'block';
+    currentPdfName = file.name;
+
+    const buffer = await file.arrayBuffer();
+    pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+
+    const saved = state.pdfPages?.[currentPdfName];
+    currentPage = (saved && saved >= 1 && saved <= pdfDoc.numPages) ? saved : 1;
+
+    document.getElementById('pdfControls').style.display = 'block';
+    renderizarPagina(currentPage);
   }
+
+  async function renderizarPagina(num) {
+    if (!pdfDoc || pageRendering) return;
+    pageRendering = true;
+
+    const page = await pdfDoc.getPage(num);
+    const canvas = document.getElementById('pdfCanvas');
+    const ctx = canvas.getContext('2d');
+    const viewport = page.getViewport({ scale: 1.5 });
+
+    canvas.height = viewport.height;
+    canvas.width = viewport.width;
+
+    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+
+    document.getElementById('pageIndicator').textContent = `Pág. ${num} / ${pdfDoc.numPages}`;
+    document.getElementById('jumpPageInput').value = num;
+
+    // Guardado automático de la última página
+    if (!state.pdfPages) state.pdfPages = {};
+    state.pdfPages[currentPdfName] = num;
+    save();
+
+    pageRendering = false;
+  }
+
+  function cambiarPagina(delta) {
+    if (!pdfDoc) return;
+    const target = currentPage + delta;
+    if (target < 1 || target > pdfDoc.numPages) return;
+    currentPage = target;
+    renderizarPagina(currentPage);
+  }
+
+  function irAPagina() {
+    if (!pdfDoc) return;
+    const num = parseInt(document.getElementById('jumpPageInput').value, 10);
+    if (isNaN(num) || num < 1 || num > pdfDoc.numPages) return;
+    currentPage = num;
+    renderizarPagina(currentPage);
+  }
+
 
 
   function sumarLectura() {
