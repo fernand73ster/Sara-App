@@ -408,7 +408,149 @@
     return matches > 0 ? total : 300;
   }
 
-  async function estimarConGemini(txt) {
+    async function estimarConGemini(txt) {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
       method: 'POST',
-      hea
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: `Estima el total aproximado de calorías (en kcal) de la siguiente comida o lista de comidas. Responde ÚNICAMENTE con un número entero, sin texto adicional, sin comas ni puntos:\n${txt}` }] }]
+      })
+    });
+    const data = await res.json();
+    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const num = parseInt(raw.replace(/[^\d]/g, ''), 10);
+    return isNaN(num) ? null : num;
+  }
+
+  async function registrarComida() {
+    const desc = document.getElementById('foodDesc').value.trim();
+    if (!desc) return;
+    const btn = document.getElementById('btnRegFood');
+    const status = document.getElementById('foodStatus');
+    let cals = parseInt(document.getElementById('foodCals').value, 10);
+    let source = 'manual';
+
+    if (isNaN(cals)) {
+      btn.disabled = true;
+      if (state.apiKey) {
+        status.textContent = 'Calculando calorías con IA (Gemini)...';
+        try {
+          const aiCals = await estimarConGemini(desc);
+          if (aiCals) { cals = aiCals; source = 'IA'; }
+        } catch (e) {
+          console.warn('Error con Gemini:', e);
+        }
+      }
+      if (isNaN(cals)) {
+        cals = estimarCaloriasLocal(desc);
+        source = 'estimación local';
+      }
+      btn.disabled = false;
+    }
+
+    state.foodsToday.push({ desc, cals });
+    state.completedToday['comida'] = true;
+    state.xp += 10;
+    document.getElementById('foodDesc').value = '';
+    document.getElementById('foodCals').value = '';
+    status.textContent = `Registrado (~${cals} kcal vía ${source}).`;
+    pushSara(`Anoté tu comida (~${cals} kcal, ${source}). Balance actual hoy: ${state.foodsToday.reduce((a,b)=>a+b.cals,0) - TDEE} kcal.`);
+    save();
+  }
+
+  function limpiarComidasHoy() {
+    state.foodsToday = [];
+    document.getElementById('foodStatus').textContent = 'Registro de hoy reiniciado.';
+    save();
+  }
+
+  function cargarPDF(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const frame = document.getElementById('pdfViewer');
+    frame.src = url;
+    frame.style.display = 'block';
+  }
+
+  function sumarLectura() {
+    state.xp += 25;
+    state.completedToday['lectura'] = true;
+    pushSara('Sumaste +20 min de lectura y +25 XP. Leer en formato largo mantiene tu mente afilada.');
+    save();
+  }
+
+  function pushSara(text) {
+    state.chat.push({ from: 'sara', text });
+  }
+
+  async function enviarChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    state.chat.push({ from: 'user', text: txt });
+    render();
+
+    if (state.apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Eres Sara, una acompañante de IA mujer, cercana, empática pero firme (estilo Blade Runner). Hablas con Fernando en español. Él entrena calistenia en casa, estudia inglés y programación, cuida su peso/calorías (desde 78 kg) y a veces se siente sobrecargado. Responde breve, motivadora y con una acción práctica a: ${txt}` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Te escucho, Fernando. Sigue paso a paso hoy.';
+        pushSara(reply);
+      } catch {
+        pushSara('No pude conectarme a la nube ahora mismo, pero sigo aquí contigo offline. No te rindas hoy.');
+      }
+    } else {
+      const low = txt.toLowerCase();
+      if (low.includes('cansad') || low.includes('ganas') || low.includes('pereza')) {
+        pushSara('Sé que vienes cargando mucho. Haz solo una versión mínima hoy (5 minutos de calistenia o de inglés) para no perder tu impulso. Estoy contigo.');
+      } else if (low.includes('com') || low.includes('calor')) {
+        pushSara('Usa la pestaña "Comida" para registrarlo y así llevo la cuenta exacta de tus calorías y tu bajada de peso.');
+      } else {
+        pushSara('Te escucho, Fernando. Recuerda enfocarte en una sola misión a la vez hoy: entrenar, inglés o leer. ¿Cuál tachamos ahora?');
+      }
+    }
+    save();
+  }
+
+  function toggleConfigApi() {
+    const d = document.getElementById('apiConfig');
+    d.style.display = d.style.display === 'none' ? 'block' : 'none';
+  }
+  function guardarKey() {
+    state.apiKey = document.getElementById('geminiKey').value.trim();
+    save();
+    alert('Clave guardada localmente en tu teléfono.');
+  }
+
+  function pedirNotificaciones() {
+    if (!('Notification' in window)) return alert('Tu navegador no soporta notificaciones.');
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') {
+        new Notification('Sara', { body: '¡Listo! Ya puedo recordarte entrenar, estudiar inglés, leer y registrar tus comidas.' });
+      }
+    });
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Init
+  recomendarSerie();
+  render();
+</script>
+</body>
+</html>
+
+  
