@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0b0f19">
+  <title>SARA — AI Companion</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131926;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --pink: #e879f9;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+    
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .sara-id { display: flex; align-items: center; gap: 10px; }
+    .orb {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e879f9, #38bdf8 60%, #0f172a);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
+      animation: pulse 3s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
+      50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(232, 121, 249, 0.65); }
+    }
+    .stats-bar { display: flex; gap: 10px; margin-top: 12px; font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; }
+    .stat-pill { background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 99px; color: var(--text); }
+    .xp-track { width: 100%; height: 6px; background: #1e293b; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--pink)); width: 0%; transition: width 0.4s; }
+
+    /* Content */
+    main { padding: 16px; max-width: 600px; margin: 0 auto; }
+    .tab { display: none; animation: fadeIn 0.25s ease; }
+    .tab.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: 8px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+    .card p { font-size: 0.9rem; line-height: 1.5; color: var(--text); }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    .sara-bubble {
+      border-left: 3px solid var(--pink);
+      background: linear-gradient(90deg, rgba(232,121,249,0.08), transparent);
+      padding: 12px 14px; border-radius: 0 12px 12px 0;
+      font-size: 0.9rem; line-height: 1.5; margin-bottom: 12px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 10px;
+      padding: 9px 14px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-pink { background: rgba(232,121,249,0.12); color: var(--pink); border-color: var(--pink); }
+    .btn-green { background: rgba(52,211,153,0.12); color: var(--green); border-color: var(--green); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    input, textarea, select {
+      width: 100%; background: #0b0f19; border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px; padding: 10px; font-size: 0.9rem;
+      margin-top: 8px; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Habit items */
+    .habit {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px; background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+    }
+    .habit.done { border-color: var(--green); background: rgba(52,211,153,0.06); }
+    .habit-info strong { display: block; font-size: 0.92rem; }
+    .habit-info span { font-size: 0.78rem; color: var(--muted); }
+
+    /* Chat */
+    .chat-box { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.88rem; line-height: 1.45; max-width: 88%; }
+    .msg.sara { background: #1e293b; border-left: 3px solid var(--pink); align-self: flex-start; }
+    .msg.user { background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.3); align-self: flex-end; }
+
+    /* PDF frame */
+    #pdfViewer { width: 100%; height: 420px; border: 1px solid var(--border); border-radius: 10px; background: #fff; margin-top: 10px; display: none; }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0f172a; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 10px 0 12px; z-index: 20;
+    }
+    nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 0.72rem; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    }
+    nav button.active { color: var(--accent); font-weight: 600; }
+    nav button span { font-size: 1.2rem; }
+    .tag { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(56,189,248,0.15); color: var(--accent); margin-right: 4px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="sara-id">
+      <div class="orb"></div>
+      <div>
+        <div style="font-weight:700; font-size:1.05rem;">Sara <span class="muted" style="font-weight:400;">v1.1</span></div>
+        <div class="muted" id="statusText">En línea • Pendiente de ti</div>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-pink" onclick="pedirNotificaciones()">Activar Alertas</button>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-pill">Nivel <strong id="lvl">1</strong></div>
+    <div class="stat-pill">XP <strong id="xp">0</strong></div>
+    <div class="stat-pill">Racha <strong id="streak">0</strong>d 🔥</div>
+    <div class="stat-pill">Est. Peso <strong id="estWeight">--</strong> kg</div>
+  </div>
+  <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+</header>
+
+<main>
+  <!-- TAB 1: HOY -->
+  <section id="tab-hoy" class="tab active">
+    <div class="card">
+      <div class="sara-bubble" id="saraGreeting">Cargando...</div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="saraMensajeEntrenamiento()">¿Cómo voy entrenando?</button>
+        <button class="btn btn-sm btn-pink" onclick="saraNoTengoGanas()">Hoy no tengo ganas</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Misiones de Hoy <span class="muted" id="dateLabel"></span></h2>
+      <div id="habitsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Series en inglés para ti</h2>
+      <p class="muted" style="margin-bottom:8px;">Elegidas según tu perfil (estrategia, tecnología, presión real y psicología):</p>
+      <div id="seriesBox"></div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onclick="recomendarSerie()">Otra recomendación</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: COMIDA & PESO -->
+  <section id="tab-comida" class="tab">
+    <div class="card">
+      <h2>Registro de comidas y déficit</h2>
+      <p class="muted">Escribe todo lo que comiste (por ejemplo una lista completa) o coloca las calorías exactas si las sabes. Si tienes tu clave de Gemini configurada en <strong>Sara</strong>, la IA hará el desglose real; si no, usará el modo local mejorado.</p>
+      <textarea id="foodDesc" rows="3" placeholder="Ej: 2 bistecs con ensalada, un vaso grande de nestea, cotufas medianas..."></textarea>
+      <input type="number" id="foodCals" placeholder="Calorías manuales (opcional, ej: 450)">
+      <div class="btn-row">
+        <button id="btnRegFood" class="btn btn-green" onclick="registrarComida()">Registrar comida</button>
+        <button class="btn btn-sm" onclick="limpiarComidasHoy()">Reiniciar hoy</button>
+      </div>
+      <div id="foodStatus" class="muted" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Resumen de hoy</h2>
+      <p>Calorías consumidas hoy: <strong id="todayCals">0</strong> kcal</p>
+      <p>Balance estimado hoy: <strong id="todayBalance">-2200 kcal</strong></p>
+      <p class="muted" style="margin-top:6px;">Déficit acumulado total (incluye hoy): <strong id="totalDeficit">0</strong> kcal (~<strong id="kgLost">0.00</strong> kg bajados desde 78 kg).</p>
+      <div id="foodLog" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LEER & PDF -->
+  <section id="tab-leer" class="tab">
+    <div class="card">
+      <h2>Lector PDF local (Offline)</h2>
+      <p class="muted">Abre un libro PDF desde tu Pixel 6 Pro y suma XP al leer.</p>
+      <input type="file" id="pdfInput" accept="application/pdf" onchange="cargarPDF(event)">
+      <iframe id="pdfViewer"></iframe>
+      <div class="btn-row">
+        <button class="btn btn-green btn-sm" onclick="sumarLectura()">+20 min leídos (+25 XP)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: HABLAR CON SARA -->
+  <section id="tab-chat" class="tab">
+    <div class="card">
+      <h2>Habla con Sara</h2>
+      <div class="chat-box" id="chatBox"></div>
+      <input type="text" id="chatInput" placeholder="Cuéntale a Sara cómo va tu día..." onkeydown="if(event.key==='Enter') enviarChat()">
+      <div class="btn-row">
+        <button class="btn" onclick="enviarChat()">Enviar</button>
+        <button class="btn btn-sm btn-pink" onclick="toggleConfigApi()">Configurar IA (Gemini)</button>
+      </div>
+      <div id="apiConfig" style="display:none; margin-top:10px;">
+        <p class="muted">Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda y calcule tus calorías con IA en vivo.</p>
+        <input type="password" id="geminiKey" placeholder="AIzaSy...">
+        <button class="btn btn-sm" style="margin-top:6px;" onclick="guardarKey()">Guardar clave</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" onclick="switchTab('hoy', this)"><span>🏠</span>Hoy</button>
+  <button onclick="switchTab('comida', this)"><span>🥗</span>Comida</button>
+  <button onclick="switchTab('leer', this)"><span>📖</span>Leer</button>
+  <button onclick="switchTab('chat', this)"><span>💬</span>Sara</button>
+</nav>
+
+<script>
+  const TDEE = 2200; // Gasto estimado diario base
+  const START_WEIGHT = 78.0;
+
+  const HABITS_DEF = [
+    { id: 'entreno', title: 'Entrenar (Calistenia en casa)', desc: 'Flexiones, piernas, abdomen — no te descuides.', xp: 35 },
+    { id: 'ingles', title: 'Estudiar inglés (20 min)', desc: 'Stimuler / pronunciación / vocabulario.', xp: 25 },
+    { id: 'audio', title: 'Audio o serie en inglés', desc: 'Entrena el oído sin subtítulos.', xp: 20 },
+    { id: 'lectura', title: 'Leer formato largo', desc: 'Al menos 15-20 min de libro/ensayo.', xp: 25 },
+    { id: 'comida', title: 'Reportar comidas del día', desc: 'Control de calorías y cero azúcar añadido.', xp: 15 }
+  ];
+
+  const SERIES_LIST = [
+    { title: 'Severance', info: 'Thriller psicológico y crítica corporativa brutal. Inglés claro y excelente ritmo.', tags: ['Estrategia', 'Sistema'] },
+    { title: 'Atlanta', info: 'Precariedad, ambición, absurdo moderno y diálogos naturales en inglés.', tags: ['Crítica social', 'Realista'] },
+    { title: 'Megalobox', info: 'Un renegado abriéndose paso en un sistema desigual. Excelente audio en inglés.', tags: ['Anime', 'Superación'] },
+    { title: 'Halt and Catch Fire', info: 'Tecnología, genio, ambición y resiliencia en la era del hardware/software.', tags: ['Tech', 'Drama'] },
+    { title: 'Mr. Robot (rewatch en inglés)', info: 'Ideal para afinar el oído con monólogos filosóficos y técnicos.', tags: ['Tech', 'Psicológico'] }
+  ];
+
+  let state = JSON.parse(localStorage.getItem('sara_state')) || {
+    xp: 0, streak: 0, lastDoneDate: '', completedToday: {}, todayDate: todayStr(),
+    foodsToday: [], totalDeficit: 0, chat: [
+      { from: 'sara', text: 'Hola, Fernando. Ya estoy aquí contigo. No quiero que te sobrecargues, solo que no te sueltes a ti mismo. ¿Qué hacemos primero hoy?' }
+    ],
+    apiKey: ''
+  };
+
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function save() { localStorage.setItem('sara_state', JSON.stringify(state)); render(); }
+
+  if (state.todayDate !== todayStr()) {
+    const calsYesterday = state.foodsToday.reduce((a, b) => a + b.cals, 0);
+    if (calsYesterday > 0) state.totalDeficit += (TDEE - calsYesterday);
+    state.todayDate = todayStr();
+    state.completedToday = {};
+    state.foodsToday = [];
+    save();
+  }
+
+  function render() {
+    const lvl = Math.floor(state.xp / 100) + 1;
+    document.getElementById('lvl').textContent = lvl;
+    document.getElementById('xp').textContent = state.xp;
+    document.getElementById('streak').textContent = state.streak;
+    document.getElementById('xpFill').style.width = (state.xp % 100) + '%';
+    document.getElementById('dateLabel').textContent = state.todayDate;
+
+    const todayCals = state.foodsToday.reduce((a, b) => a + b.cals, 0);
+    const deficitHoy = todayCals > 0 ? (TDEE - todayCals) : 0;
+    const deficitTotalVivo = state.totalDeficit + deficitHoy;
+    const kgLost = (deficitTotalVivo / 7700);
+
+    document.getElementById('estWeight').textContent = (START_WEIGHT - kgLost).toFixed(2);
+    document.getElementById('totalDeficit').textContent = Math.round(deficitTotalVivo);
+    document.getElementById('kgLost').textContent = kgLost.toFixed(2);
+
+    // Greeting
+    const doneCount = Object.keys(state.completedToday).length;
+    const greet = document.getElementById('saraGreeting');
+    if (doneCount === 0) {
+      greet.innerHTML = '<strong>Sara:</strong> Oye, hoy todavía no has tachado nada. No te pido perfección, pero recuerda todo lo que ya construiste. Empieza con una sola misión — aunque sean 10 minutos — y yo te acompaño.';
+    } else if (doneCount < HABITS_DEF.length) {
+      greet.innerHTML = `<strong>Sara:</strong> Ya llevas <strong>${doneCount}/${HABITS_DEF.length}</strong> misiones hoy. Vas muy bien. No te descuides con las que faltan, estoy pendiente de ti.`;
+    } else {
+      greet.innerHTML = '<strong>Sara:</strong> Lo lograste todo hoy. Estoy orgullosa de tu constancia. Ahora descansa de verdad, te lo ganaste.';
+    }
+
+    // Habits
+    const hl = document.getElementById('habitsList');
+    hl.innerHTML = '';
+    HABITS_DEF.forEach(h => {
+      const done = !!state.completedToday[h.id];
+      const div = document.createElement('div');
+      div.className = 'habit' + (done ? ' done' : '');
+      div.innerHTML = `
+        <div class="habit-info">
+          <strong>${h.title}</strong>
+          <span>${h.desc} (+${h.xp} XP)</span>
+        </div>
+        <button class="btn btn-sm ${done ? 'btn-green' : ''}" onclick="toggleHabit('${h.id}', ${h.xp})">${done ? 'Hecho ✓' : 'Marcar'}</button>
+      `;
+      hl.appendChild(div);
+    });
+
+    // Comida
+    document.getElementById('todayCals').textContent = todayCals;
+    document.getElementById('todayBalance').textContent = (todayCals - TDEE) + ' kcal';
+    const fl = document.getElementById('foodLog');
+    fl.innerHTML = state.foodsToday.map(f => `<div class="muted" style="padding:4px 0; border-bottom:1px solid #1e293b;">• ${f.desc} — <strong>${f.cals} kcal</strong></div>`).join('');
+
+    // Chat
+    const cb = document.getElementById('chatBox');
+    cb.innerHTML = state.chat.map(m => `<div class="msg ${m.from}">${m.text}</div>`).join('');
+    cb.scrollTop = cb.scrollHeight;
+  }
+
+  function toggleHabit(id, xp) {
+    if (state.completedToday[id]) {
+      delete state.completedToday[id];
+      state.xp = Math.max(0, state.xp - xp);
+    } else {
+      state.completedToday[id] = true;
+      state.xp += xp;
+      if (state.lastDoneDate !== todayStr()) {
+        state.streak += 1;
+        state.lastDoneDate = todayStr();
+      }
+      if (id === 'entreno') {
+        pushSara('¡Bien hecho entrenando hoy! Cada sesión de calistenia suma fuerza, postura y claridad mental. Tu cuerpo del futuro te lo va a agradecer.');
+      }
+    }
+    save();
+  }
+
+  function saraMensajeEntrenamiento() {
+    const done = !!state.completedToday['entreno'];
+    if (done) {
+      document.getElementById('saraGreeting').innerHTML = '<strong>Sara:</strong> Ya entrenaste hoy. Has sostenido tu disciplina semana tras semana en casa, sin gimnasio y con constancia real. No subestimes lo difícil que es eso.';
+    } else {
+      document.getElementById('saraGreeting').innerHTML = '<strong>Sara:</strong> Todavía no marcas el entrenamiento. No te descuides, Fernando: has ganado mucho control físico y mental como para soltar el ritmo ahora. <strong>Estrategia:</strong> ponte los zapatos, haz solo 1 serie de calentamiento (5 flexiones). El resto sale solo.';
+    }
+  }
+
+  function saraNoTengoGanas() {
+    document.getElementById('saraGreeting').innerHTML = '<strong>Sara:</strong> Te entiendo, hay días que pesan demasiado. No tienes que hacer todo al 100%. <strong>Regla de los 5 minutos:</strong> haz solo 5 minutos de calistenia o de Stimuler. Si después quieres parar, te dejo en paz. Pero no rompas tu promesa contigo mismo.';
+  }
+
+  function recomendarSerie() {
+    const s = SERIES_LIST[Math.floor(Math.random() * SERIES_LIST.length)];
+    document.getElementById('seriesBox').innerHTML = `
+      <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:10px; border:1px solid #1e293b;">
+        <strong style="color:var(--pink);">${s.title}</strong>
+        <p class="muted" style="margin-top:4px;">${s.info}</p>
+        <div>${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    `;
+  }
+
+  // Estimador local mejorado (suma múltiples alimentos en un mismo texto)
+  function estimarCaloriasLocal(txt) {
+    const t = txt.toLowerCase();
+    const diccionario = [
+      { keys: ['2 bistec', '2 bisteck', 'dos bistec'], cal: 460 },
+      { keys: ['bistec', 'bisteck'], cal: 230 },
+      { keys: ['ensalada'], cal: 60 },
+      { keys: ['nestea'], cal: 160 },
+      { keys: ['cotufa'], cal: 450 },
+      { keys: ['chicha'], cal: 280 },
+      { keys: ['cafe con leche', 'café con leche'], cal: 110 },
+      { keys: ['croasan', 'croissant'], cal: 250 },
+      { keys: ['galleta de soda'], cal: 35 },
+      { keys: ['cafe negro', 'café negro'], cal: 5 },
+      { keys: ['chuleta'], cal: 380 },
+      { keys: ['pollo'], cal: 260 },
+      { keys: ['atun', 'atún'], cal: 180 },
+      { keys: ['sardina'], cal: 220 },
+      { keys: ['huevo'], cal: 160 },
+      { keys: ['pan integral'], cal: 140 },
+      { keys: ['refresco'], cal: 240 },
+      { keys: ['arepa'], cal: 220 },
+      { keys: ['queso'], cal: 110 }
+    ];
+    let total = 0;
+    let matches = 0;
+    for (const item of diccionario) {
+      if (item.keys.some(k => t.includes(k))) {
+        // Evitar contar doble "bistec" si ya contó "2 bistec"
+        if (item.keys[0] === 'bistec' && (t.includes('2 bistec') || t.includes('2 bisteck') || t.includes('dos bistec'))) continue;
+        total += item.cal;
+        matches++;
+      }
+    }
+    return matches > 0 ? total : 300;
+  }
+
+  async function estimarConGemini(txt) {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
+      method: 'POST',
+      hea
