@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
+<head>
   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0f19">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0f19">
   <title>SARA — AI Companion</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
   <style>
     :root {
       --bg: #0b0f19;
@@ -29,10 +31,10 @@
       border-bottom: 1px solid var(--border);
       position: sticky; top: 0; z-index: 10;
     }
-    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .sara-id { display: flex; align-items: center; gap: 10px; }
     .orb {
-      width: 38px; height: 38px; border-radius: 50%;
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
       background: radial-gradient(circle at 30% 30%, #e879f9, #38bdf8 60%, #0f172a);
       box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
       animation: pulse 3s infinite ease-in-out;
@@ -41,7 +43,7 @@
       0%, 100% { transform: scale(1); box-shadow: 0 0 14px rgba(56, 189, 248, 0.5); }
       50% { transform: scale(1.06); box-shadow: 0 0 22px rgba(232, 121, 249, 0.65); }
     }
-    .stats-bar { display: flex; gap: 10px; margin-top: 12px; font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; }
+    .stats-bar { display: flex; gap: 8px; margin-top: 12px; font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; }
     .stat-pill { background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 99px; color: var(--text); }
     .xp-track { width: 100%; height: 6px; background: #1e293b; border-radius: 99px; margin-top: 8px; overflow: hidden; }
     .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--pink)); width: 0%; transition: width 0.4s; }
@@ -90,7 +92,7 @@
 
     /* Habit items */
     .habit {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 12px; background: rgba(255,255,255,0.02);
       border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
     }
@@ -104,8 +106,10 @@
     .msg.sara { background: #1e293b; border-left: 3px solid var(--pink); align-self: flex-start; }
     .msg.user { background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.3); align-self: flex-end; }
 
-    /* PDF frame */
-    #pdfViewer { width: 100%; height: 420px; border: 1px solid var(--border); border-radius: 10px; background: #fff; margin-top: 10px; display: none; }
+    /* PDF Dark Mode */
+    #pdfCanvas.dark-pdf {
+      filter: invert(0.92) hue-rotate(180deg);
+    }
 
     /* Bottom Nav */
     nav {
@@ -120,13 +124,7 @@
     nav button.active { color: var(--accent); font-weight: 600; }
     nav button span { font-size: 1.2rem; }
     .tag { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; background: rgba(56,189,248,0.15); color: var(--accent); margin-right: 4px; margin-top: 4px; }
-      #pdfCanvas.dark-pdf {
-      filter: invert(0.92) hue-rotate(180deg);
-      }
   </style>
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
-      
 </head>
 <body>
 
@@ -135,25 +133,22 @@
     <div class="sara-id">
       <div class="orb"></div>
       <div>
-        <div style="font-weight:700; font-size:1.05rem;">Sara <span class="muted" style="font-weight:400;">v1.1</span></div>
+        <div style="font-weight:700; font-size:1.05rem;">Sara <span class="muted" style="font-weight:400;">v2.0</span></div>
         <div class="muted" id="statusText">En línea • Pendiente de ti</div>
       </div>
     </div>
-    <button class="btn btn-sm btn-pink" onclick="pedirNotificaciones()">Activar Alertas</button>
-  </div>
-  <div class="stats-bar">
-    <div class="stat-pill">Nivel <strong id="lvl">1</strong></div>
-    <div class="stat-pill">XP <strong id="xp">0</strong></div>
-    <div class="stat-pill">Racha <strong id="streak">0</strong>d 🔥</div>
-    <div class="stat-pill">Est. Peso <strong id="estWeight">--</strong> kg</div>
-  </div>
-  <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
-       <div style="display:flex; gap:6px;">
+    <div style="display:flex; gap:6px;">
       <button class="btn btn-sm" id="langBtn" onclick="toggleLang()">EN</button>
       <button class="btn btn-sm btn-pink" id="alertsBtn" onclick="pedirNotificaciones()">Alertas</button>
-       </div>
-    
-    
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-pill"><span id="lblLvl">Nivel</span> <strong id="lvl">1</strong></div>
+    <div class="stat-pill">XP <strong id="xp">0</strong></div>
+    <div class="stat-pill"><span id="lblStreak">Racha</span> <strong id="streak">0</strong>d 🔥</div>
+    <div class="stat-pill"><span id="lblWeight">Est. Peso</span> <strong id="estWeight">--</strong> kg</div>
+  </div>
+  <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
 </header>
 
 <main>
@@ -162,22 +157,22 @@
     <div class="card">
       <div class="sara-bubble" id="saraGreeting">Cargando...</div>
       <div class="btn-row">
-        <button class="btn btn-sm" onclick="saraMensajeEntrenamiento()">¿Cómo voy entrenando?</button>
-        <button class="btn btn-sm btn-pink" onclick="saraNoTengoGanas()">Hoy no tengo ganas</button>
+        <button class="btn btn-sm" id="btnHowWork" onclick="saraMensajeEntrenamiento()">¿Cómo voy entrenando?</button>
+        <button class="btn btn-sm btn-pink" id="btnNoMood" onclick="saraNoTengoGanas()">Hoy no tengo ganas</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>Misiones de Hoy <span class="muted" id="dateLabel"></span></h2>
+      <h2><span id="lblMissions">Misiones de Hoy</span> <span class="muted" id="dateLabel"></span></h2>
       <div id="habitsList"></div>
     </div>
 
     <div class="card">
-      <h2>Series en inglés para ti</h2>
-      <p class="muted" style="margin-bottom:8px;">Elegidas según tu perfil (estrategia, tecnología, presión real y psicología):</p>
+      <h2 id="lblSeriesTitle">Series en inglés para ti</h2>
+      <p class="muted" id="lblSeriesSub" style="margin-bottom:8px;">Elegidas según tu perfil (estrategia, tecnología, presión real y psicología):</p>
       <div id="seriesBox"></div>
       <div class="btn-row">
-        <button class="btn btn-sm" onclick="recomendarSerie()">Otra recomendación</button>
+        <button class="btn btn-sm" id="btnAnotherSeries" onclick="recomendarSerie()">Otra recomendación</button>
       </div>
     </div>
   </section>
@@ -185,377 +180,220 @@
   <!-- TAB 2: COMIDA & PESO -->
   <section id="tab-comida" class="tab">
     <div class="card">
-      <h2>Registro de comidas y déficit</h2>
-      <p class="muted">Escribe todo lo que comiste (por ejemplo una lista completa) o coloca las calorías exactas si las sabes. Si tienes tu clave de Gemini configurada en <strong>Sara</strong>, la IA hará el desglose real; si no, usará el modo local mejorado.</p>
+      <h2 id="lblFoodTitle">Registro de comidas y déficit</h2>
+      <p class="muted" id="lblFoodDesc">Escribe todo lo que comiste o coloca las calorías exactas si las sabes. Si tienes tu clave de Gemini en Sara, la IA hará el desglose real.</p>
       <textarea id="foodDesc" rows="3" placeholder="Ej: 2 bistecs con ensalada, un vaso grande de nestea, cotufas medianas..."></textarea>
       <input type="number" id="foodCals" placeholder="Calorías manuales (opcional, ej: 450)">
       <div class="btn-row">
         <button id="btnRegFood" class="btn btn-green" onclick="registrarComida()">Registrar comida</button>
-        <button class="btn btn-sm" onclick="limpiarComidasHoy()">Reiniciar hoy</button>
+        <button id="btnResetFood" class="btn btn-sm" onclick="limpiarComidasHoy()">Reiniciar hoy</button>
       </div>
       <div id="foodStatus" class="muted" style="margin-top:8px;"></div>
     </div>
 
     <div class="card">
-      <h2>Resumen de hoy</h2>
-      <p>Calorías consumidas hoy: <strong id="todayCals">0</strong> kcal</p>
-      <p>Balance estimado hoy: <strong id="todayBalance">-2200 kcal</strong></p>
-      <p class="muted" style="margin-top:6px;">Déficit acumulado total (incluye hoy): <strong id="totalDeficit">0</strong> kcal (~<strong id="kgLost">0.00</strong> kg bajados desde 78 kg).</p>
+      <h2 id="lblFoodSummaryTitle">Resumen de hoy</h2>
+      <p><span id="lblFoodToday">Calorías consumidas hoy:</span> <strong id="todayCals">0</strong> kcal</p>
+      <p><span id="lblFoodBalance">Balance estimado hoy:</span> <strong id="todayBalance">-2200 kcal</strong></p>
+      <p class="muted" style="margin-top:6px;"><span id="lblTotalDeficit">Déficit acumulado total (incluye hoy):</span> <strong id="totalDeficit">0</strong> kcal (~<strong id="kgLost">0.00</strong> <span id="lblKgLost">kg bajados desde 78 kg</span>).</p>
       <div id="foodLog" style="margin-top:10px;"></div>
     </div>
   </section>
 
-    <!-- TAB 3: LEER & PDF -->
+  <!-- TAB 3: LEER & PDF -->
   <section id="tab-leer" class="tab">
     <div class="card">
-      <h2>Lector PDF integrado (Guardado automático)</h2>
-      <p class="muted">Elige un PDF de tu Pixel 6 Pro. Se abrirá aquí mismo y guardará tu última página automáticamente.</p>
+      <h2 id="lblReadTitle">Lector PDF integrado (Guardado automático)</h2>
+      <p class="muted" id="lblReadSub">Elige un PDF de tu Pixel 6 Pro. Se abrirá aquí mismo y guardará tu última página automáticamente.</p>
       <input type="file" id="pdfInput" accept="application/pdf" onchange="cargarPDF(event)">
 
       <div id="pdfControls" style="display:none; margin-top:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-          <button class="btn btn-sm" onclick="cambiarPagina(-1)">◀ Anterior</button>
+          <button class="btn btn-sm" id="btnPrevPage" onclick="cambiarPagina(-1)">◀ Anterior</button>
           <span class="muted" id="pageIndicator">Pág. 1 / 1</span>
-          <button class="btn btn-sm" onclick="cambiarPagina(1)">Siguiente ▶</button>
+          <button class="btn btn-sm" id="btnNextPage" onclick="cambiarPagina(1)">Siguiente ▶</button>
         </div>
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
           <input type="number" id="jumpPageInput" placeholder="Ir a pág..." style="margin-top:0; padding:6px 10px;">
-          <button class="btn btn-sm" onclick="irAPagina()">Ir</button>
+          <button class="btn btn-sm" id="btnGoPage" onclick="irAPagina()">Ir</button>
         </div>
-                
-                  <div class="btn-row" style="margin-bottom:10px;">
+        <div class="btn-row" style="margin-bottom:10px;">
           <button class="btn btn-sm" id="darkPdfBtn" onclick="togglePdfDark()">🌙 PDF Oscuro</button>
           <button class="btn btn-sm" onclick="cambiarZoom(-0.25)">🔍 −</button>
           <button class="btn btn-sm" onclick="cambiarZoom(0.25)">🔍 +</button>
           <button class="btn btn-sm btn-pink" id="readPdfBtn" onclick="leerPaginaPDF()">🔊 Leer pág.</button>
-          <button class="btn btn-sm" onclick="detenerVoz()">⏹ Detener</button>
+          <button class="btn btn-sm" id="btnStopVoice" onclick="detenerVoz()">⏹ Detener</button>
         </div>
-
-                <div style="overflow:auto; -webkit-overflow-scrolling:touch; max-height:70vh; background:#fff; border-radius:10px; border:1px solid var(--border); padding:4px;">
+        <div style="overflow:auto; -webkit-overflow-scrolling:touch; max-height:70vh; background:#fff; border-radius:10px; border:1px solid var(--border); padding:4px;">
           <canvas id="pdfCanvas" style="display:block; margin:0 auto;"></canvas>
         </div>
-
+      </div>
 
       <div class="btn-row">
-        <button class="btn btn-green btn-sm" onclick="sumarLectura()">+20 min leídos (+25 XP)</button>
+        <button class="btn btn-green btn-sm" id="btnAddRead" onclick="sumarLectura()">+20 min leídos (+25 XP)</button>
       </div>
     </div>
   </section>
 
-
-
   <!-- TAB 4: HABLAR CON SARA -->
   <section id="tab-chat" class="tab">
     <div class="card">
-      <h2>Habla con Sara</h2>
+      <h2 id="lblChatTitle">Habla con Sara</h2>
       <div class="chat-box" id="chatBox"></div>
       <input type="text" id="chatInput" placeholder="Cuéntale a Sara cómo va tu día..." onkeydown="if(event.key==='Enter') enviarChat()">
       <div class="btn-row">
-        <button class="btn" onclick="enviarChat()">Enviar</button>
-        <button class="btn btn-sm btn-pink" onclick="toggleConfigApi()">Configurar IA (Gemini)</button>
+        <button class="btn" id="btnSendChat" onclick="enviarChat()">Enviar</button>
+        <button class="btn btn-sm btn-pink" id="btnConfigApi" onclick="toggleConfigApi()">Configurar IA (Gemini)</button>
       </div>
       <div id="apiConfig" style="display:none; margin-top:10px;">
-        <p class="muted">Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda y calcule tus calorías con IA en vivo.</p>
+        <p class="muted" id="lblApiHelp">Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda y calcule tus calorías con IA en vivo.</p>
         <input type="password" id="geminiKey" placeholder="AIzaSy...">
-        <button class="btn btn-sm" style="margin-top:6px;" onclick="guardarKey()">Guardar clave</button>
+        <button class="btn btn-sm" id="btnSaveKey" style="margin-top:6px;" onclick="guardarKey()">Guardar clave</button>
       </div>
     </div>
   </section>
 </main>
 
 <nav>
-  <button class="active" onclick="switchTab('hoy', this)"><span>🏠</span>Hoy</button>
-  <button onclick="switchTab('comida', this)"><span>🥗</span>Comida</button>
-  <button onclick="switchTab('leer', this)"><span>📖</span>Leer</button>
-  <button onclick="switchTab('chat', this)"><span>💬</span>Sara</button>
+  <button class="active" onclick="switchTab('hoy', this)"><span>🏠</span><span class="nav-lbl">Hoy</span></button>
+  <button onclick="switchTab('comida', this)"><span>🥗</span><span class="nav-lbl">Comida</span></button>
+  <button onclick="switchTab('leer', this)"><span>📖</span><span class="nav-lbl">Leer</span></button>
+  <button onclick="switchTab('chat', this)"><span>💬</span><span class="nav-lbl">Sara</span></button>
 </nav>
 
 <script>
-  const TDEE = 2200; // Gasto estimado diario base
+  const TDEE = 2200;
   const START_WEIGHT = 78.0;
-
-  const HABITS_DEF = [
-    { id: 'entreno', title: 'Entrenar (Calistenia en casa)', desc: 'Flexiones, piernas, abdomen — no te descuides.', xp: 35 },
-    { id: 'ingles', title: 'Estudiar inglés (20 min)', desc: 'Stimuler / pronunciación / vocabulario.', xp: 25 },
-    { id: 'audio', title: 'Audio o serie en inglés', desc: 'Entrena el oído sin subtítulos.', xp: 20 },
-    { id: 'lectura', title: 'Leer formato largo', desc: 'Al menos 15-20 min de libro/ensayo.', xp: 25 },
-    { id: 'comida', title: 'Reportar comidas del día', desc: 'Control de calorías y cero azúcar añadido.', xp: 15 }
-  ];
-
-  const SERIES_LIST = [
-    { title: 'Severance', info: 'Thriller psicológico y crítica corporativa brutal. Inglés claro y excelente ritmo.', tags: ['Estrategia', 'Sistema'] },
-    { title: 'Atlanta', info: 'Precariedad, ambición, absurdo moderno y diálogos naturales en inglés.', tags: ['Crítica social', 'Realista'] },
-    { title: 'Megalobox', info: 'Un renegado abriéndose paso en un sistema desigual. Excelente audio en inglés.', tags: ['Anime', 'Superación'] },
-    { title: 'Halt and Catch Fire', info: 'Tecnología, genio, ambición y resiliencia en la era del hardware/software.', tags: ['Tech', 'Drama'] },
-    { title: 'Mr. Robot (rewatch en inglés)', info: 'Ideal para afinar el oído con monólogos filosóficos y técnicos.', tags: ['Tech', 'Psicológico'] }
-  ];
 
   let state = JSON.parse(localStorage.getItem('sara_state')) || {
     xp: 0, streak: 0, lastDoneDate: '', completedToday: {}, todayDate: todayStr(),
-    foodsToday: [], totalDeficit: 0, chat: [
+    foodsToday: [], totalDeficit: 0, pdfPages: {}, lang: 'es', pdfDark: false,
+    chat: [
       { from: 'sara', text: 'Hola, Fernando. Ya estoy aquí contigo. No quiero que te sobrecargues, solo que no te sueltes a ti mismo. ¿Qué hacemos primero hoy?' }
     ],
     apiKey: ''
   };
 
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
-  function save() { localStorage.setItem('sara_state', JSON.stringify(state)); render(); }
-
-  if (state.todayDate !== todayStr()) {
-    const calsYesterday = state.foodsToday.reduce((a, b) => a + b.cals, 0);
-    if (calsYesterday > 0) state.totalDeficit += (TDEE - calsYesterday);
-    state.todayDate = todayStr();
-    state.completedToday = {};
-    state.foodsToday = [];
-    save();
-  }
-
-  function render() {
-    const lvl = Math.floor(state.xp / 100) + 1;
-    document.getElementById('lvl').textContent = lvl;
-    document.getElementById('xp').textContent = state.xp;
-    document.getElementById('streak').textContent = state.streak;
-    document.getElementById('xpFill').style.width = (state.xp % 100) + '%';
-    document.getElementById('dateLabel').textContent = state.todayDate;
-
-    const todayCals = state.foodsToday.reduce((a, b) => a + b.cals, 0);
-    const deficitHoy = todayCals > 0 ? (TDEE - todayCals) : 0;
-    const deficitTotalVivo = state.totalDeficit + deficitHoy;
-    const kgLost = (deficitTotalVivo / 7700);
-
-    document.getElementById('estWeight').textContent = (START_WEIGHT - kgLost).toFixed(2);
-    document.getElementById('totalDeficit').textContent = Math.round(deficitTotalVivo);
-    document.getElementById('kgLost').textContent = kgLost.toFixed(2);
-
-    // Greeting
-    const doneCount = Object.keys(state.completedToday).length;
-    const greet = document.getElementById('saraGreeting');
-    if (doneCount === 0) {
-      greet.innerHTML = '<strong>Sara:</strong> Oye, hoy todavía no has tachado nada. No te pido perfección, pero recuerda todo lo que ya construiste. Empieza con una sola misión — aunque sean 10 minutos — y yo te acompaño.';
-    } else if (doneCount < HABITS_DEF.length) {
-      greet.innerHTML = `<strong>Sara:</strong> Ya llevas <strong>${doneCount}/${HABITS_DEF.length}</strong> misiones hoy. Vas muy bien. No te descuides con las que faltan, estoy pendiente de ti.`;
-    } else {
-      greet.innerHTML = '<strong>Sara:</strong> Lo lograste todo hoy. Estoy orgullosa de tu constancia. Ahora descansa de verdad, te lo ganaste.';
-    }
-
-    // Habits
-    const hl = document.getElementById('habitsList');
-    hl.innerHTML = '';
-    HABITS_DEF.forEach(h => {
-      const done = !!state.completedToday[h.id];
-      const div = document.createElement('div');
-      div.className = 'habit' + (done ? ' done' : '');
-      div.innerHTML = `
-        <div class="habit-info">
-          <strong>${h.title}</strong>
-          <span>${h.desc} (+${h.xp} XP)</span>
-        </div>
-        <button class="btn btn-sm ${done ? 'btn-green' : ''}" onclick="toggleHabit('${h.id}', ${h.xp})">${done ? 'Hecho ✓' : 'Marcar'}</button>
-      `;
-      hl.appendChild(div);
-    });
-
-    // Comida
-    document.getElementById('todayCals').textContent = todayCals;
-    document.getElementById('todayBalance').textContent = (todayCals - TDEE) + ' kcal';
-    const fl = document.getElementById('foodLog');
-    fl.innerHTML = state.foodsToday.map(f => `<div class="muted" style="padding:4px 0; border-bottom:1px solid #1e293b;">• ${f.desc} — <strong>${f.cals} kcal</strong></div>`).join('');
-
-    // Chat
-    const cb = document.getElementById('chatBox');
-    cb.innerHTML = state.chat.map(m => `<div class="msg ${m.from}">${m.text}</div>`).join('');
-    cb.scrollTop = cb.scrollHeight;
-  }
-
-  function toggleHabit(id, xp) {
-    if (state.completedToday[id]) {
-      delete state.completedToday[id];
-      state.xp = Math.max(0, state.xp - xp);
-    } else {
-      state.completedToday[id] = true;
-      state.xp += xp;
-      if (state.lastDoneDate !== todayStr()) {
-        state.streak += 1;
-        state.lastDoneDate = todayStr();
-      }
-      if (id === 'entreno') {
-        pushSara('¡Bien hecho entrenando hoy! Cada sesión de calistenia suma fuerza, postura y claridad mental. Tu cuerpo del futuro te lo va a agradecer.');
-      }
-    }
-    save();
-  }
-
-  function saraMensajeEntrenamiento() {
-    const done = !!state.completedToday['entreno'];
-    if (done) {
-      document.getElementById('saraGreeting').innerHTML = '<strong>Sara:</strong> Ya entrenaste hoy. Has sostenido tu disciplina semana tras semana en casa, sin gimnasio y con constancia real. No subestimes lo difícil que es eso.';
-    } else {
-      document.getElementById('saraGreeting').innerHTML = '<strong>Sara:</strong> Todavía no marcas el entrenamiento. No te descuides, Fernando: has ganado mucho control físico y mental como para soltar el ritmo ahora. <strong>Estrategia:</strong> ponte los zapatos, haz solo 1 serie de calentamiento (5 flexiones). El resto sale solo.';
-    }
-  }
-
-  function saraNoTengoGanas() {
-    document.getElementById('saraGreeting').innerHTML = '<strong>Sara:</strong> Te entiendo, hay días que pesan demasiado. No tienes que hacer todo al 100%. <strong>Regla de los 5 minutos:</strong> haz solo 5 minutos de calistenia o de Stimuler. Si después quieres parar, te dejo en paz. Pero no rompas tu promesa contigo mismo.';
-  }
-
-  function recomendarSerie() {
-    const s = SERIES_LIST[Math.floor(Math.random() * SERIES_LIST.length)];
-    document.getElementById('seriesBox').innerHTML = `
-      <div style="background:rgba(255,255,255,0.03); padding:12px; border-radius:10px; border:1px solid #1e293b;">
-        <strong style="color:var(--pink);">${s.title}</strong>
-        <p class="muted" style="margin-top:4px;">${s.info}</p>
-        <div>${s.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
-      </div>
-    `;
-  }
-
-  // Estimador local mejorado (suma múltiples alimentos en un mismo texto)
-  function estimarCaloriasLocal(txt) {
-    const t = txt.toLowerCase();
-    const diccionario = [
-      { keys: ['2 bistec', '2 bisteck', 'dos bistec'], cal: 460 },
-      { keys: ['bistec', 'bisteck'], cal: 230 },
-      { keys: ['ensalada'], cal: 60 },
-      { keys: ['nestea'], cal: 160 },
-      { keys: ['cotufa'], cal: 450 },
-      { keys: ['chicha'], cal: 280 },
-      { keys: ['cafe con leche', 'café con leche'], cal: 110 },
-      { keys: ['croasan', 'croissant'], cal: 250 },
-      { keys: ['galleta de soda'], cal: 35 },
-      { keys: ['cafe negro', 'café negro'], cal: 5 },
-      { keys: ['chuleta'], cal: 380 },
-      { keys: ['pollo'], cal: 260 },
-      { keys: ['atun', 'atún'], cal: 180 },
-      { keys: ['sardina'], cal: 220 },
-      { keys: ['huevo'], cal: 160 },
-      { keys: ['pan integral'], cal: 140 },
-      { keys: ['refresco'], cal: 240 },
-      { keys: ['arepa'], cal: 220 },
-      { keys: ['queso'], cal: 110 }
-    ];
-    let total = 0;
-    let matches = 0;
-    for (const item of diccionario) {
-      if (item.keys.some(k => t.includes(k))) {
-        // Evitar contar doble "bistec" si ya contó "2 bistec"
-        if (item.keys[0] === 'bistec' && (t.includes('2 bistec') || t.includes('2 bisteck') || t.includes('dos bistec'))) continue;
-        total += item.cal;
-        matches++;
-      }
-    }
-    return matches > 0 ? total : 300;
-  }
-
-    async function estimarConGemini(txt) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `Estima el total aproximado de calorías (en kcal) de la siguiente comida o lista de comidas. Responde ÚNICAMENTE con un número entero, sin texto adicional, sin comas ni puntos:\n${txt}` }] }]
-      })
-    });
-    const data = await res.json();
-    const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    const num = parseInt(raw.replace(/[^\d]/g, ''), 10);
-    return isNaN(num) ? null : num;
-  }
-
-  async function registrarComida() {
-    const desc = document.getElementById('foodDesc').value.trim();
-    if (!desc) return;
-    const btn = document.getElementById('btnRegFood');
-    const status = document.getElementById('foodStatus');
-    let cals = parseInt(document.getElementById('foodCals').value, 10);
-    let source = 'manual';
-
-    if (isNaN(cals)) {
-      btn.disabled = true;
-      if (state.apiKey) {
-        status.textContent = 'Calculando calorías con IA (Gemini)...';
-        try {
-          const aiCals = await estimarConGemini(desc);
-          if (aiCals) { cals = aiCals; source = 'IA'; }
-        } catch (e) {
-          console.warn('Error con Gemini:', e);
-        }
-      }
-      if (isNaN(cals)) {
-        cals = estimarCaloriasLocal(desc);
-        source = 'estimación local';
-      }
-      btn.disabled = false;
-    }
-
-    state.foodsToday.push({ desc, cals });
-    state.completedToday['comida'] = true;
-    state.xp += 10;
-    document.getElementById('foodDesc').value = '';
-    document.getElementById('foodCals').value = '';
-    status.textContent = `Registrado (~${cals} kcal vía ${source}).`;
-    pushSara(`Anoté tu comida (~${cals} kcal, ${source}). Balance actual hoy: ${state.foodsToday.reduce((a,b)=>a+b.cals,0) - TDEE} kcal.`);
-    save();
-  }
-
-  function limpiarComidasHoy() {
-    state.foodsToday = [];
-    document.getElementById('foodStatus').textContent = 'Registro de hoy reiniciado.';
-    save();
-  }
-
-      let pdfDoc = null;
+  let currentLang = state.lang || 'es';
+  let pdfDark = state.pdfDark || false;
+  let pdfDoc = null;
   let currentPdfName = null;
   let currentPage = 1;
   let pageRendering = false;
-  let pdfScale = 1.5; // Escala inicial (puedes subirla a 1.8 si lo prefieres)
+  let pdfScale = 1.5;
 
-  function cambiarZoom(delta) {
-    if (!pdfDoc) return;
-    pdfScale = Math.min(3.5, Math.max(0.75, pdfScale + delta));
-    renderizarPagina(currentPage);
-  }
-    
-
-  async function cargarPDF(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    currentPdfName = file.name;
-
-    const buffer = await file.arrayBuffer();
-    pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
-
-    const saved = state.pdfPages?.[currentPdfName];
-    currentPage = (saved && saved >= 1 && saved <= pdfDoc.numPages) ? saved : 1;
-
-    document.getElementById('pdfControls').style.display = 'block';
-    renderizarPagina(currentPage);
-  }
-
-  async function renderizarPagina(num) {
-    if (!pdfDoc || pageRendering) return;
-    pageRendering = true;
-
-    const page = await pdfDoc.getPage(num);
-    const canvas = document.getElementById('pdfCanvas');
-    const ctx = canvas.getContext('2d');
-        const viewport = page.getViewport({ scale: pdfScale });
-
-    canvas.height = viewport.height;
-    canvas.width = viewport.width;
-
-    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-
-    document.getElementById('pageIndicator').textContent = `Pág. ${num} / ${pdfDoc.numPages}`;
-    document.getElementById('jumpPageInput').value = num;
-
-    // Guardado automático de la última página
-    if (!state.pdfPages) state.pdfPages = {};
-    state.pdfPages[currentPdfName] = num;
-    save();
-
-    pageRendering = false;
-  }
-
-  function cambiarPagina(delta) {
+  const I18N = {
+    es: {
+      status: 'En línea • Pendiente de ti',
+      alerts: 'Alertas',
+      langBtn: 'EN',
+      lvl: 'Nivel',
+      streak: 'Racha',
+      estWeight: 'Est. Peso',
+      howWork: '¿Cómo voy entrenando?',
+      noMood: 'Hoy no tengo ganas',
+      missions: 'Misiones de Hoy',
+      done: 'Hecho ✓',
+      mark: 'Marcar',
+      seriesTitle: 'Series en inglés para ti',
+      seriesSub: 'Elegidas según tu perfil (estrategia, tecnología, presión real y psicología):',
+      anotherSeries: 'Otra recomendación',
+      foodTitle: 'Registro de comidas y déficit',
+      foodDesc: 'Escribe todo lo que comiste o coloca las calorías exactas si las sabes. Si tienes tu clave de Gemini en Sara, la IA hará el desglose real.',
+      foodPlaceholder: 'Ej: 2 bistecs con ensalada, un vaso grande de nestea, cotufas medianas...',
+      foodCalsPlaceholder: 'Calorías manuales (opcional, ej: 450)',
+      btnRegFood: 'Registrar comida',
+      btnResetFood: 'Reiniciar hoy',
+      foodSummaryTitle: 'Resumen de hoy',
+      foodTodayLabel: 'Calorías consumidas hoy:',
+      foodBalanceLabel: 'Balance estimado hoy:',
+      totalDeficitLabel: 'Déficit acumulado total (incluye hoy):',
+      kgLostLabel: 'kg bajados desde 78 kg',
+      readTitle: 'Lector PDF integrado (Guardado automático)',
+      readSub: 'Elige un PDF de tu Pixel 6 Pro. Se abrirá aquí mismo y guardará tu última página automáticamente.',
+      prevPage: '◀ Anterior',
+      nextPage: 'Siguiente ▶',
+      jumpPlaceholder: 'Ir a pág...',
+      goBtn: 'Ir',
+      darkOn: '☀️ PDF Claro',
+      darkOff: '🌙 PDF Oscuro',
+      readPage: '🔊 Leer pág.',
+      stop: '⏹ Detener',
+      addRead: '+20 min leídos (+25 XP)',
+      chatTitle: 'Habla con Sara',
+      chatPlaceholder: 'Cuéntale a Sara cómo va tu día...',
+      sendBtn: 'Enviar',
+      configApiBtn: 'Configurar IA (Gemini)',
+      apiHelp: 'Opcional: pega tu clave gratuita de Google AI Studio (Gemini) para que Sara te responda y calcule tus calorías con IA en vivo.',
+      saveKeyBtn: 'Guardar clave',
+      nav: ['Hoy', 'Comida', 'Leer', 'Sara'],
+      habits: [
+        { id: 'entreno', title: 'Entrenar (Calistenia en casa)', desc: 'Flexiones, piernas, abdomen — no te descuides.', xp: 35 },
+        { id: 'ingles', title: 'Estudiar inglés (20 min)', desc: 'Stimuler / pronunciación / vocabulario.', xp: 25 },
+        { id: 'audio', title: 'Audio o serie en inglés', desc: 'Entrena el oído sin subtítulos.', xp: 20 },
+        { id: 'lectura', title: 'Leer formato largo', desc: 'Al menos 15-20 min de libro/ensayo.', xp: 25 },
+        { id: 'comida', title: 'Reportar comidas del día', desc: 'Control de calorías y cero azúcar añadido.', xp: 15 }
+      ],
+      series: [
+        { title: 'Severance', info: 'Thriller psicológico y crítica corporativa brutal. Inglés claro y excelente ritmo.', tags: ['Estrategia', 'Sistema'] },
+        { title: 'Atlanta', info: 'Precariedad, ambición, absurdo moderno y diálogos naturales en inglés.', tags: ['Crítica social', 'Realista'] },
+        { title: 'Megalobox', info: 'Un renegado abriéndose paso en un sistema desigual. Excelente audio en inglés.', tags: ['Anime', 'Superación'] },
+        { title: 'Halt and Catch Fire', info: 'Tecnología, genio, ambición y resiliencia en la era del hardware/software.', tags: ['Tech', 'Drama'] },
+        { title: 'Mr. Robot', info: 'Ideal para afinar el oído con monólogos filosóficos y técnicos.', tags: ['Tech', 'Psicológico'] }
+      ]
+    },
+    en: {
+      status: 'Online • Looking out for you',
+      alerts: 'Alerts',
+      langBtn: 'ES',
+      lvl: 'Level',
+      streak: 'Streak',
+      estWeight: 'Est. Weight',
+      howWork: 'How is my training?',
+      noMood: "I don't feel like it",
+      missions: "Today's Missions",
+      done: 'Done ✓',
+      mark: 'Check',
+      seriesTitle: 'English shows for you',
+      seriesSub: 'Picked for your profile (strategy, tech, real pressure & psychology):',
+      anotherSeries: 'Another pick',
+      foodTitle: 'Meal & Deficit Tracker',
+      foodDesc: 'Write everything you ate or enter exact calories. If your Gemini key is set in Sara, AI will estimate the real total.',
+      foodPlaceholder: 'Ex: 2 steaks with salad, large iced tea, popcorn...',
+      foodCalsPlaceholder: 'Manual calories (optional, ex: 450)',
+      btnRegFood: 'Log meal',
+      btnResetFood: 'Reset today',
+      foodSummaryTitle: "Today's Summary",
+      foodTodayLabel: 'Calories eaten today:',
+      foodBalanceLabel: 'Estimated balance today:',
+      totalDeficitLabel: 'Total cumulative deficit (incl. today):',
+      kgLostLabel: 'kg lost from 78 kg',
+      readTitle: 'Built-in PDF Reader (Auto-save)',
+      readSub: 'Pick a PDF from your Pixel 6 Pro. It opens right here and auto-saves your last page.',
+      prevPage: '◀ Prev',
+      nextPage: 'Next ▶',
+      jumpPlaceholder: 'Go to page...',
+      goBtn: 'Go',
+      darkOn: '☀️ Light PDF',
+      darkOff: '🌙 Dark PDF',
+      readPage: '🔊 Read page',
+      stop: '⏹ Stop',
+      addRead: '+20 min read (+25 XP)',
+      chatTitle: 'Talk to Sara',
+      chatPlaceholder: 'Tell Sara how your day is going...',
+      sendBtn: 'Send',
+      configApiBtn: 'Configure AI (Gemini)',
+      apiHelp: 'Optional: paste your free Google AI Studio (Gemini) API key so Sara replies and calculates calories with live AI.',
+      saveKeyBtn: 'Save key',
+      nav: ['Today', 'Food', 'Read', 'Sara'],
+      habits: [
+        { id: 'entreno', title: 'Workout (Home Calisthenics)', desc: 'Push-ups, legs, core — stay sharp.', xp: 35 },
+        { id: 'ingles', title: 'Study English (20 min)', desc: 'Stimuler / pronunciation / vocabulary.', xp: 25 },
+        { id: 'audio', title: 'English audio or series', desc: 'Train your ear without subtitles.', xp: 20 },
+        { id: 'lectura', title: 'Long-form reading', desc: 'At least 15-20 min of book/essay.', xp: 25 },
+        { id: 'comida', title: 'Log today’s meals', desc: 'Track calories and avoid added sugar.', xp: 15 }
+      ],
+          function cambiarPagina(delta) {
     if (!pdfDoc) return;
     const target = currentPage + delta;
     if (target < 1 || target > pdfDoc.numPages) return;
@@ -571,184 +409,10 @@
     renderizarPagina(currentPage);
   }
 
-
-
-  function sumarLectura() {
-    state.xp += 25;
-    state.completedToday['lectura'] = true;
-    pushSara('Sumaste +20 min de lectura y +25 XP. Leer en formato largo mantiene tu mente afilada.');
-    save();
-  }
-
-  function pushSara(text) {
-    state.chat.push({ from: 'sara', text });
-  }
-
-  async function enviarChat() {
-    const inp = document.getElementById('chatInput');
-    const txt = inp.value.trim();
-    if (!txt) return;
-    inp.value = '';
-    state.chat.push({ from: 'user', text: txt });
-    render();
-
-    if (state.apiKey) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `Eres Sara, una acompañante de IA mujer, cercana, empática pero firme (estilo Blade Runner). Hablas con Fernando en español. Él entrena calistenia en casa, estudia inglés y programación, cuida su peso/calorías (desde 78 kg) y a veces se siente sobrecargado. Responde breve, motivadora y con una acción práctica a: ${txt}` }] }]
-          })
-        });
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Te escucho, Fernando. Sigue paso a paso hoy.';
-        pushSara(reply);
-      } catch {
-        pushSara('No pude conectarme a la nube ahora mismo, pero sigo aquí contigo offline. No te rindas hoy.');
-      }
-    } else {
-      const low = txt.toLowerCase();
-      if (low.includes('cansad') || low.includes('ganas') || low.includes('pereza')) {
-        pushSara('Sé que vienes cargando mucho. Haz solo una versión mínima hoy (5 minutos de calistenia o de inglés) para no perder tu impulso. Estoy contigo.');
-      } else if (low.includes('com') || low.includes('calor')) {
-        pushSara('Usa la pestaña "Comida" para registrarlo y así llevo la cuenta exacta de tus calorías y tu bajada de peso.');
-      } else {
-        pushSara('Te escucho, Fernando. Recuerda enfocarte en una sola misión a la vez hoy: entrenar, inglés o leer. ¿Cuál tachamos ahora?');
-      }
-    }
-    save();
-  }
-
-  function toggleConfigApi() {
-    const d = document.getElementById('apiConfig');
-    d.style.display = d.style.display === 'none' ? 'block' : 'none';
-  }
-  function guardarKey() {
-    state.apiKey = document.getElementById('geminiKey').value.trim();
-    save();
-    alert('Clave guardada localmente en tu teléfono.');
-  }
-
-  function pedirNotificaciones() {
-    if (!('Notification' in window)) return alert('Tu navegador no soporta notificaciones.');
-    Notification.requestPermission().then(p => {
-      if (p === 'granted') {
-        new Notification('Sara', { body: '¡Listo! Ya puedo recordarte entrenar, estudiar inglés, leer y registrar tus comidas.' });
-      }
-    });
-  }
-
-  function switchTab(name, btn) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + name).classList.add('active');
-    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
-  let currentLang = state.lang || 'es';
-  let pdfDark = state.pdfDark || false;
-
-  const I18N = {
-    es: {
-      status: 'En línea • Pendiente de ti',
-      alerts: 'Alertas',
-      howWork: '¿Cómo voy entrenando?',
-      noMood: 'Hoy no tengo ganas',
-      missions: 'Misiones de Hoy',
-      seriesTitle: 'Series en inglés para ti',
-      seriesSub: 'Elegidas según tu perfil (estrategia, tecnología, presión real y psicología):',
-      anotherSeries: 'Otra recomendación',
-      readTitle: 'Lector PDF integrado (Guardado automático)',
-      darkOn: '☀️ PDF Claro',
-      darkOff: '🌙 PDF Oscuro',
-      readPage: '🔊 Leer pág.',
-      stop: '⏹ Detener',
-      addRead: '+20 min leídos (+25 XP)',
-      langBtn: 'EN'
-    },
-    en: {
-      status: 'Online • Looking out for you',
-      alerts: 'Alerts',
-      howWork: 'How is my training?',
-      noMood: "I don't feel like it",
-      missions: "Today's Missions",
-      seriesTitle: 'English shows for you',
-      seriesSub: 'Picked for your profile (strategy, tech, pressure & psychology):',
-      anotherSeries: 'Another pick',
-      readTitle: 'Built-in PDF Reader (Auto-save)',
-      darkOn: '☀️ Light PDF',
-      darkOff: '🌙 Dark PDF',
-      readPage: '🔊 Read page',
-      stop: '⏹ Stop',
-      addRead: '+20 min read (+25 XP)',
-      langBtn: 'ES'
-    }
-  };
-
-  function aplicarIdioma() {
-    const t = I18N[currentLang];
-    document.getElementById('statusText').textContent = t.status;
-    document.getElementById('alertsBtn').textContent = t.alerts;
-    document.getElementById('langBtn').textContent = t.langBtn;
-    document.getElementById('darkPdfBtn').textContent = pdfDark ? t.darkOn : t.darkOff;
-    document.getElementById('readPdfBtn').textContent = t.readPage;
-
-    // Etiquetas de botones de la pestaña Hoy y Leer
-    const hoyBtns = document.querySelectorAll('#tab-hoy .btn-row button');
-    if (hoyBtns[0]) hoyBtns[0].textContent = t.howWork;
-    if (hoyBtns[1]) hoyBtns[1].textContent = t.noMood;
-    if (hoyBtns[2]) hoyBtns[2].textContent = t.anotherSeries;
-
-    const hoyH2 = document.querySelectorAll('#tab-hoy h2');
-    if (hoyH2[0]) hoyH2[0].childNodes[0].nodeValue = t.missions + ' ';
-    if (hoyH2[1]) hoyH2[1].textContent = t.seriesTitle;
-
-    const leerH2 = document.querySelector('#tab-leer h2');
-    if (leerH2) leerH2.textContent = t.readTitle;
-
-    const canvas = document.getElementById('pdfCanvas');
-    if (canvas) canvas.classList.toggle('dark-pdf', pdfDark);
-  }
-
-  function toggleLang() {
-    currentLang = currentLang === 'es' ? 'en' : 'es';
-    state.lang = currentLang;
-    save();
-    aplicarIdioma();
-    hablarSara(
-      currentLang === 'en'
-        ? "English mode activated, Fernando. I'm right here with you."
-        : "Modo español activado, Fernando. Sigo aquí contigo."
-    );
-  }
-
-  function togglePdfDark() {
-    pdfDark = !pdfDark;
-    state.pdfDark = pdfDark;
-    save();
-    aplicarIdioma();
-  }
-
-  function hablarSara(texto, forceLang) {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(texto);
-    const targetLang = forceLang || (currentLang === 'en' ? 'en-US' : 'es-ES');
-    utter.lang = targetLang;
-    utter.rate = 0.98;
-    utter.pitch = 1.05;
-
-    const voices = window.speechSynthesis.getVoices();
-    const female = voices.find(v =>
-      v.lang.toLowerCase().startsWith(targetLang.slice(0, 2)) &&
-      /female|samantha|monica|helena|sabina|google us english|google español/i.test(v.name)
-    );
-    if (female) utter.voice = female;
-    window.speechSynthesis.speak(utter);
-  }
-
-  function detenerVoz() {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  function cambiarZoom(delta) {
+    if (!pdfDoc) return;
+    pdfScale = Math.min(3.5, Math.max(0.75, pdfScale + delta));
+    renderizarPagina(currentPage);
   }
 
   async function leerPaginaPDF() {
@@ -766,13 +430,103 @@
     hablarSara(text, currentLang === 'en' ? 'en-US' : 'es-ES');
   }
 
-  aplicarIdioma();
+  function sumarLectura() {
+    state.xp += 25;
+    state.completedToday['lectura'] = true;
+    pushSara(currentLang === 'en' ? 'Added +20 min of reading and +25 XP. Keep your mind sharp.' : 'Sumaste +20 min de lectura y +25 XP. Leer en formato largo mantiene tu mente afilada.');
+    save();
+  }
+
+  function pushSara(text) {
+    state.chat.push({ from: 'sara', text });
+  }
+
+  async function enviarChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    state.chat.push({ from: 'user', text: txt });
+    render();
+
+    const langRule = currentLang === 'en'
+      ? 'CRITICAL: Respond strictly in English, even if the user writes in Spanish.'
+      : 'Responde en español.';
+
+    if (state.apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${state.apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `You are Sara, a warm, empathetic yet firm female AI companion (Blade Runner style) talking to Fernando. He does home calisthenics, studies English and coding, tracks calories from 78 kg. ${langRule} Keep your reply brief, supportive, and practical for: ${txt}` }] }]
+          })
+        });
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || (currentLang === 'en' ? "I hear you, Fernando. Take it one step at a time today." : "Te escucho, Fernando. Sigue paso a paso hoy.");
+        pushSara(reply);
+        hablarSara(reply);
+      } catch {
+        pushSara(currentLang === 'en' ? "Couldn't reach the cloud right now, but I'm still here offline with you. Keep going." : "No pude conectarme a la nube ahora mismo, pero sigo aquí contigo offline.");
+      }
+    } else {
+      const low = txt.toLowerCase();
+      let reply = '';
+      if (currentLang === 'en') {
+        if (low.includes('tired') || low.includes('cansad') || low.includes('ganas') || low.includes('lazy')) {
+          reply = "I know you're carrying a lot. Just do the minimum version today—5 minutes of calisthenics or English—so you keep your momentum. I'm right here.";
+        } else if (low.includes('food') || low.includes('com') || low.includes('calor')) {
+          reply = 'Use the "Food" tab to log it so I can track your exact calories and deficit.';
+        } else {
+          reply = "I hear you, Fernando. Focus on one mission at a time today: workout, English, or reading. Which one are we knocking out now?";
+        }
+      } else {
+        if (low.includes('cansad') || low.includes('ganas') || low.includes('pereza')) {
+          reply = 'Sé que vienes cargando mucho. Haz solo una versión mínima hoy (5 minutos de calistenia o de inglés) para no perder tu impulso. Estoy contigo.';
+        } else if (low.includes('com') || low.includes('calor')) {
+          reply = 'Usa la pestaña "Comida" para registrarlo y así llevo la cuenta exacta de tus calorías y tu bajada de peso.';
+        } else {
+          reply = 'Te escucho, Fernando. Recuerda enfocarte en una sola misión a la vez hoy: entrenar, inglés o leer. ¿Cuál tachamos ahora?';
+        }
+      }
+      pushSara(reply);
+      hablarSara(reply);
+    }
+    save();
+  }
+
+  function toggleConfigApi() {
+    const d = document.getElementById('apiConfig');
+    d.style.display = d.style.display === 'none' ? 'block' : 'none';
+  }
+  function guardarKey() {
+    state.apiKey = document.getElementById('geminiKey').value.trim();
+    save();
+    alert(currentLang === 'en' ? 'API key saved locally on your phone.' : 'Clave guardada localmente en tu teléfono.');
+  }
+
+  function pedirNotificaciones() {
+    if (!('Notification' in window)) return alert(currentLang === 'en' ? 'Notifications are not supported in this browser.' : 'Tu navegador no soporta notificaciones.');
+    Notification.requestPermission().then(p => {
+      if (p === 'granted') {
+        new Notification('Sara', {
+          body: currentLang === 'en'
+            ? 'All set! I can now remind you to train, study English, read, and log your meals.'
+            : '¡Listo! Ya puedo recordarte entrenar, estudiar inglés, leer y registrar tus comidas.'
+        });
+      }
+    });
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
 
   // Init
-  recomendarSerie();
-  render();
+  aplicarIdioma();
 </script>
 </body>
 </html>
-
-  
