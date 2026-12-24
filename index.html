@@ -197,14 +197,17 @@
   <section id="tab-leer" class="tab">
     <div class="card">
       <h2>Lector PDF local (Offline)</h2>
-      <p class="muted">Abre un libro PDF desde tu Pixel 6 Pro y suma XP al leer.</p>
+      <p class="muted">Elige un PDF de tu Pixel 6 Pro y ábrelo con el lector de tu teléfono, mientras sumas XP aquí.</p>
       <input type="file" id="pdfInput" accept="application/pdf" onchange="cargarPDF(event)">
-      <iframe id="pdfViewer"></iframe>
+      <div id="pdfActions" style="display:none; margin-top:12px;">
+        <a id="openPdfBtn" class="btn btn-green" target="_blank" rel="noopener" style="display:inline-block; text-decoration:none;">Abrir PDF seleccionado</a>
+      </div>
       <div class="btn-row">
         <button class="btn btn-green btn-sm" onclick="sumarLectura()">+20 min leídos (+25 XP)</button>
       </div>
     </div>
   </section>
+
 
   <!-- TAB 4: HABLAR CON SARA -->
   <section id="tab-chat" class="tab">
@@ -464,14 +467,18 @@
     save();
   }
 
+    let lastPdfUrl = null;
   function cargarPDF(e) {
     const file = e.target.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    const frame = document.getElementById('pdfViewer');
-    frame.src = url;
-    frame.style.display = 'block';
+    if (lastPdfUrl) URL.revokeObjectURL(lastPdfUrl);
+    lastPdfUrl = URL.createObjectURL(file);
+    const btn = document.getElementById('openPdfBtn');
+    btn.href = lastPdfUrl;
+    btn.textContent = `Abrir: ${file.name}`;
+    document.getElementById('pdfActions').style.display = 'block';
   }
+
 
   function sumarLectura() {
     state.xp += 25;
